@@ -1598,13 +1598,20 @@ export function createHero(canvas, opts = {}) {
   // ------------------------------------------------------------ loop
   // every rendered frame goes through here — rAF, the QA hook and the reduced-motion
   // still frame alike, so the laser can never be a rAF-only decoration
-  // parallax + the morph's dolly in one place: the dolly scales the camera's offset FROM
-  // the look point, so pulling back never breaks the pointer parallax.
-  // rate 1 = snap (the synchronous QA path), 0.05 = the usual eased follow.
+  // parallax + the morph's dolly + continuous early-scroll drift in one place:
+  // gives immediate, reversible 3D camera feedback from pixel 1 of scrolling across
+  // Hero -> Fields -> Machines instead of freezing until a threshold.
+  let scrollU = 0;
+  function setScrollDrift(u) { scrollU = u > 0 ? u : 0; }
   function trackCamera(rate) {
+    const heroP = scrollU < 1 ? scrollU : 1;
+    const fieldP = scrollU > 1 ? Math.min(1, scrollU - 1) : 0;
+    const driftD = reduced ? 1 : (1 - 0.08 * Math.sin(heroP * Math.PI) + 0.06 * fieldP);
+    const driftY = reduced ? 0 : (-0.06 * H * heroP + 0.04 * H * fieldP);
+    const effD = dolly * driftD;
     camera.position.x += (ndc.x * 0.02 * H - camera.position.x) * rate;
-    camera.position.y += (look.y + (baseY - look.y) * dolly + ndc.y * 0.02 * H - camera.position.y) * rate;
-    camera.position.z += (camZ * dolly - camera.position.z) * rate;
+    camera.position.y += (look.y + (baseY - look.y) * effD + driftY + ndc.y * 0.02 * H - camera.position.y) * rate;
+    camera.position.z += (camZ * effD - camera.position.z) * rate;
     camera.lookAt(look);
   }
 
@@ -1789,6 +1796,7 @@ export function createHero(canvas, opts = {}) {
   }
 
   return {
+    setScrollDrift,
     setMorph,
     setBand,
     setArm,
