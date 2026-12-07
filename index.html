@@ -164,50 +164,28 @@
   .menu.open .m-cv  { transition-delay: .32s; }
 
   .hero-copy {
-    position: fixed; left: 50%; top: 64%; transform: translateX(-50%); z-index: 3;
+    position: fixed; left: 50%; top: 68%; transform: translateX(-50%); z-index: 3;
     text-align: center; pointer-events: none; user-select: none;
     opacity: 1; will-change: opacity, transform;
-    padding: 22px 32px; max-width: min(740px, 92vw);
-    background: rgba(5, 8, 16, 0.78);
+    padding: 20px 30px; max-width: min(720px, 92vw);
+    background: rgba(5, 8, 16, 0.72);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255,255,255,0.08); border-radius: 12px;
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255,255,255,0.07); border-radius: 10px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42);
   }
   .hero-copy.inactive { opacity: 0; pointer-events: none !important; }
-  .hero-copy:not(.inactive) .hero-ctas a,
-  .hero-copy:not(.inactive) .hero-ctas button { pointer-events: auto; }
   @keyframes fadein { to { opacity: 1; } }
   .id-line {
     font-family: var(--mono); font-size: 12px; letter-spacing: .18em;
-    text-transform: uppercase; color: var(--text-dim); margin-bottom: 12px;
+    text-transform: uppercase; color: var(--text-dim); margin-bottom: 11px;
   }
   .tagline {
     font-size: clamp(16px, 2.2vw, 22px); font-weight: 300;
     color: var(--text); max-width: 34em; margin: 0 auto; line-height: 1.48;
   }
-  .hero-ctas {
-    display: flex; justify-content: center; align-items: center; gap: 12px;
-    margin-top: 18px; flex-wrap: wrap;
-  }
-  .hero-btn {
-    appearance: none; cursor: pointer; text-decoration: none;
-    font-family: var(--mono); font-size: 12px; letter-spacing: .14em;
-    padding: 8px 16px; border-radius: 4px;
-    transition: background-color .25s ease, border-color .25s ease, color .25s ease;
-  }
-  .hero-btn-primary {
-    background: rgba(141, 233, 236, 0.12); border: 1px solid rgba(141, 233, 236, 0.45);
-    color: var(--accent);
-  }
-  .hero-btn-primary:hover { background: rgba(141, 233, 236, 0.22); border-color: var(--accent); color: #e8feff; }
-  .hero-btn-cv {
-    background: rgba(255, 217, 160, 0.08); border: 1px solid rgba(255, 217, 160, 0.5);
-    color: var(--accent-warm);
-  }
-  .hero-btn-cv:hover { background: rgba(255, 217, 160, 0.18); border-color: var(--accent-warm); color: #fff4e2; }
   .hint {
     font-family: var(--mono); font-size: 12px; color: var(--text-dim);
-    margin-top: 16px; letter-spacing: .05em;
+    margin-top: 15px; letter-spacing: .05em; opacity: 0.85;
   }
   .hint-touch { display: none; }
   @media (pointer: coarse), (max-width: 760px) {
@@ -497,16 +475,19 @@
                pointers only, once per switcher (the fields, and the zoomed journey).
      z-index 4: above the docks (3) and the hud (2), because it is an instruction. */
   .scue {
-    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 4;
-    display: flex; flex-direction: column; align-items: center; gap: 6px;
-    font-family: var(--mono); font-size: 11px; letter-spacing: .22em; text-indent: .22em;
-    color: var(--accent); pointer-events: none; user-select: none;
-    opacity: 0.92; will-change: opacity, transform;
+    appearance: none; background: none; border: 0; padding: 6px 14px;
+    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 4;
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+    font-family: Georgia, 'Times New Roman', serif; font-style: italic;
+    font-size: 14px; letter-spacing: .06em;
+    color: var(--text-mid); cursor: pointer; user-select: none;
+    opacity: 0.9; will-change: opacity, transform;
+    transition: color .25s ease;
   }
-  /* two borders of a square, turned 45° — a chevron with no glyph and no asset */
+  .scue:hover { color: var(--text); }
   .scue i {
-    width: 8px; height: 8px; border: solid currentColor; border-width: 0 1px 1px 0;
-    animation: dip 2s ease-in-out infinite;
+    width: 7px; height: 7px; border: solid var(--accent); border-width: 0 1px 1px 0;
+    animation: dip 2.2s ease-in-out infinite;
   }
   @keyframes dip {
     0%, 100% { transform: rotate(45deg) translate(0, 0); opacity: .5; }
@@ -612,7 +593,7 @@
     .hud { display: none; }
   }
   @media (max-width: 760px) {
-    .hero-copy { left: 16px; right: 16px; top: auto; bottom: 72px; transform: none; max-width: none; padding: 18px 18px; }
+    .hero-copy { left: 16px; right: 16px; top: auto; bottom: 88px; transform: none; max-width: none; padding: 18px 18px; }
     .tagline { max-width: none; }
     .hint { margin-top: 12px; line-height: 1.5; font-size: 11.5px; }
     .field-card {
@@ -695,10 +676,6 @@
   <div class="hero-copy">
     <p class="id-line">PhD Researcher &nbsp;·&nbsp; Texas Materials Institute &nbsp;·&nbsp; UT Austin</p>
     <p class="tagline">Commanding matter with fields — and building machines that learn to do it.</p>
-    <div class="hero-ctas">
-      <button class="hero-btn hero-btn-primary" id="hero-cta-research" type="button">EXPLORE RESEARCH ↓</button>
-      <a class="hero-btn hero-btn-cv" href="image/file/Bin_s_Resume.pdf">DOWNLOAD CV ↗</a>
-    </div>
     <p class="hint">
       <span class="hint-desktop">your cursor is an optical trap · click to melt — it anneals back</span>
       <span class="hint-touch">tap to melt — it anneals back</span>
@@ -706,8 +683,8 @@
   </div>
 </section>
 
-<!-- the two one-shot hints. Both are empty until the script decides they are needed. -->
-<div class="scue"><span>SCROLL TO EXPLORE</span><i></i></div>
+<!-- single refined scroll-down cue: visible immediately, fades continuously on first scroll -->
+<button class="scue" id="scue-btn" type="button" aria-label="Scroll to explore"><span>Scroll to explore</span><i></i></button>
 <div class="swipe">‹ &nbsp;SWIPE&nbsp; ›</div>
 
 <!-- ONE vertical pane. Its four fields switch horizontally (dock / arrows / trackpad).
@@ -1232,8 +1209,9 @@ try {
     // 2. Hero & Scroll Cue — respond immediately from pixel 1 of scroll, fully reversible
     const cueOut = ss(u / 0.16);
     if (scueEl) {
-      scueEl.style.opacity = (0.92 * (1 - cueOut)).toFixed(3);
+      scueEl.style.opacity = (0.90 * (1 - cueOut)).toFixed(3);
       scueEl.style.transform = `translateX(-50%) translateY(${(reducedMotion ? 0 : -14 * cueOut).toFixed(1)}px)`;
+      scueEl.style.pointerEvents = cueOut < 0.5 ? 'auto' : 'none';
     }
     const heroOut = ss((u - 0.02) / 0.38);
     const heroOp = 1 - heroOut;
@@ -1554,7 +1532,7 @@ try {
   menu.addEventListener('click', navGo);
   menuBtn.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
   document.querySelector('.nav .mark').addEventListener('click', e => { e.preventDefault(); setMenu(false); goSec(0); });
-  document.getElementById('hero-cta-research').addEventListener('click', () => goSec(FSEC));
+  if (scueEl) scueEl.addEventListener('click', () => goSec(FSEC));
   const copyBtn = document.getElementById('copy-email');
   copyBtn.addEventListener('click', async () => {
     try {
