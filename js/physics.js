@@ -6,12 +6,12 @@
 export const CONFIG = {
   N: 680,             // total particles (unassigned ones stay as ambient gas)
   dt: 1 / 60,         // fixed integration step
-  kT: 1.2,            // temperature (slider units, scaled by kTScale internally)
+  kT: 0.45,           // calm default thermal noise (slider-adjustable)
   kTScale: 60,        // slider-unit -> px^2/s^2
-  gamma: 2.5,         // Langevin drag [1/s]
-  kTrap: 28,          // harmonic trap stiffness [1/s^2]
-  repelR: 6,          // pair soft-repulsion radius [px]
-  repelE: 600,        // pair repulsion strength [px/s^2]
+  gamma: 3.0,         // Langevin drag [1/s]
+  kTrap: 42,          // harmonic trap stiffness [1/s^2] — crisp letter & field convergence
+  repelR: 5.5,        // pair soft-repulsion radius [px]
+  repelE: 420,        // pair repulsion strength [px/s^2]
   mouseR: 45,         // pointer field-source range [px] (v1 had 80 — too wide to aim)
   // V_cursor = A exp(-r^2/R^2) with A < 0: an attractive well, i.e. an optical trap
   // (光镊). Beads are pulled in and gather at the cursor, and the spacetime fabric
@@ -24,9 +24,9 @@ export const CONFIG = {
   // --- field ramp λ(t): the potential fades IN and matter follows it.
   // gas (flat sheet, λ=0) -> ramp (λ 0->1, smoothstep) -> text (λ=1)
   // click -> melt (λ decays, τ=meltTau) -> ramp again, faster.
-  gasTime: 1.2,       // s of Brownian gas on a dead-flat sheet before the field appears
-  rampTime: 1.8,      // s of the first λ: 0 -> 1 ramp
-  rampTime2: 1.0,     // s of the re-ramp after a melt (recrystallisation is quicker)
+  gasTime: 0.45,      // s of Brownian gas before the field appears
+  rampTime: 1.0,      // s of the first λ: 0 -> 1 ramp
+  rampTime2: 0.85,    // s of the re-ramp after a melt (recrystallisation is quicker)
   meltTime: 2.6,      // s of field-off after a click
   releaseTime: 0.45,  // s of field-off on a retarget() — a field handoff, not a laser shot
   meltTau: 0.25,      // λ decay time constant during melt [s]
@@ -38,19 +38,18 @@ export const CONFIG = {
   tracerFrac: 0.05,   // fraction of amber "tracer" particles
 
   // --- z (out of the text plane): a soft spring, so the swarm bobs thermally in 3D
-  kZ: 6,              // z spring stiffness [1/s^2]
-  zNoiseScale: 0.6,   // z thermal noise, as a fraction of the xy sigma
-  zInit: 20,          // |z| spread at injection [px]
+  kZ: 10,             // z spring stiffness [1/s^2]
+  zNoiseScale: 0.35,  // z thermal noise, as a fraction of the xy sigma
+  zInit: 14,          // |z| spread at injection [px]
 
   // --- renderer knobs (the GR "rubber sheet"), parked here so every tunable lives in one place
-  fabricRelief: 0.085, // dip depth of a letter well, as a fraction of viewport H
+  fabricRelief: 0.072, // dip depth of a letter well, as a fraction of viewport H
   fabricSpan: 1.35,    // sheet lattice span / viewport, symmetric about the viewport centre
   fabricU0: 0.8,       // well width: dip ∝ exp(-u/U0) with u = V/pesVref
-  fabricClamp: 2.3,    // a cursor well may dip up to this × a letter well
-  // every bead has mass: each one splats a small gaussian dimple into the sheet, so the
-  // gas phase reads as a flat sheet crawling with dents and the cursor is just a bigger one
-  beadDent: 0.13,      // per-bead dimple depth, as a fraction of a letter well
-  beadDentR: 17,       // per-bead dimple gaussian radius [px]
+  fabricClamp: 2.0,    // a cursor well may dip up to this × a letter well
+  // every bead has mass: each one splats a small gaussian dimple into the sheet
+  beadDent: 0.08,      // per-bead dimple depth, as a fraction of a letter well
+  beadDentR: 15,       // per-bead dimple gaussian radius [px]
 };
 
 // The buffers are sized ONCE, at the biggest tier; N is the LIVE count and init() cuts it
@@ -105,18 +104,29 @@ function sampleWord() {
   const off = document.createElement('canvas');
   off.width = ow; off.height = oh;
   const o = off.getContext('2d', { willReadFrequently: true });
-  const fs = Math.min(oh * 0.30, (ow * 0.9) / (CONFIG.word.length * 0.62));
-  o.font = `900 ${fs}px "Avenir Next", system-ui, sans-serif`;
-  if ('letterSpacing' in o) o.letterSpacing = `${fs * 0.04}px`;
+  const stacked = ow < 640 && CONFIG.word.includes(' ');
+  const lines = stacked ? CONFIG.word.split(' ') : [CONFIG.word];
+  const longest = Math.max(...lines.map(l => l.length));
+  const fs = stacked
+    ? Math.min(oh * 0.145, (ow * 0.82) / (longest * 0.68))
+    : Math.min(oh * 0.28, (ow * 0.86) / (CONFIG.word.length * 0.62));
+  o.font = `800 ${fs}px "Avenir Next", system-ui, sans-serif`;
+  if ('letterSpacing' in o) o.letterSpacing = `${fs * (stacked ? 0.08 : 0.05)}px`;
   o.textAlign = 'center'; o.textBaseline = 'middle';
   o.fillStyle = '#fff';
-  o.fillText(CONFIG.word, ow / 2, oh * CONFIG.wordY);
+  if (stacked) {
+    const cy = oh * 0.31, gap = fs * 1.18;
+    o.fillText(lines[0], ow / 2, cy - gap * 0.5);
+    o.fillText(lines[1], ow / 2, cy + gap * 0.5);
+  } else {
+    o.fillText(CONFIG.word, ow / 2, oh * CONFIG.wordY);
+  }
   const img = o.getImageData(0, 0, ow, oh).data;
   const pts = [];
-  const s = CONFIG.sampleStep;
+  const s = stacked ? Math.max(4, CONFIG.sampleStep - 1) : CONFIG.sampleStep;
   for (let y = 0; y < oh; y += s)
     for (let x = 0; x < ow; x += s)
-      if (img[(y * ow + x) * 4 + 3] > 128) pts.push([x + (Math.random() - .5) * s * .5, y + (Math.random() - .5) * s * .5]);
+      if (img[(y * ow + x) * 4 + 3] > 128) pts.push([x + (Math.random() - .5) * s * .35, y + (Math.random() - .5) * s * .35]);
   return pts;
 }
 

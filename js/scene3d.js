@@ -48,11 +48,11 @@ const TIER = (() => {
 //   beadR      bead geometry radius multiplier. LITE runs 15% fatter — with no transmission
 //              the droplets read by their highlight alone, and a bigger one holds it.
 const Q = TIER === 'lite' ? {
-  tier: 'lite', beads: 520, glass: false, beadCol: 0xc4d8dc, envI: 2.8, seg: [14, 10],
-  msaa: 0, bloomRes: 0.5, bloomK: 0.9, dpr: 1.5, stars: 650, fabStride: 3, beadR: 1.15,
+  tier: 'lite', beads: 480, glass: false, beadCol: 0xc8d8dc, envI: 2.3, seg: [14, 10],
+  msaa: 0, bloomRes: 0.5, bloomK: 0.8, dpr: 1.5, stars: 550, fabStride: 3, beadR: 0.78,
 } : {
-  tier: 'high', beads: C.N, glass: true, beadCol: 0xf2feff, envI: 3.2, seg: [24, 16],
-  msaa: 4, bloomRes: 0.5, bloomK: 1.0, dpr: 2, stars: 1300, fabStride: 2, beadR: 1,
+  tier: 'high', beads: C.N, glass: false, beadCol: 0xd8e8ec, envI: 2.5, seg: [18, 12],
+  msaa: 2, bloomRes: 0.5, bloomK: 1.0, dpr: 2, stars: 1000, fabStride: 2, beadR: 0.92,
 };
 // bead geometry radius [world units]. The tier scales the GEOMETRY, not the instance
 // baseline: `scl` still carries the per-bead size spread, and every reader of BEAD_R (the
@@ -151,7 +151,7 @@ export function createHero(canvas, opts = {}) {
     fabGeo.setIndex(new THREE.BufferAttribute(new Uint16Array(ix), 1));
   }
   const fabMat = new THREE.LineBasicMaterial({
-    vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+    vertexColors: true, transparent: true, opacity: 0.78, depthWrite: false,
   });
   const fabric = new THREE.LineSegments(fabGeo, fabMat);
   fabric.frustumCulled = false;   // positions are authored, bounds are stale
@@ -245,8 +245,8 @@ export function createHero(canvas, opts = {}) {
         p[k * 3 + 2] = rowZ + h * SINP;
 
         const d = -h / relief;                       // 0 flat · 1 letter well · up to cl in the trap
-        const b = 0.38 * fade[k] * (1 + 0.7 * d);    // wells glow gently — the beads carry the word
-        const t = 0.5 * (d < 1 ? d : 1);
+        const b = 0.14 * fade[k] * (1 + 0.55 * d);   // calm dark-space topography — no pattern glare
+        const t = 0.55 * (d < 1 ? d : 1);
         col[k * 3] = b * (1 + (ICE.r - 1) * t);
         col[k * 3 + 1] = b * (1 + (ICE.g - 1) * t);
         col[k * 3 + 2] = b * (1 + (ICE.b - 1) * t);
@@ -330,10 +330,11 @@ export function createHero(canvas, opts = {}) {
   function placeBeads(mesh, idx) {
     const { px, py, pz } = PHY.state;
     const cy0 = SHEET_Y * H, cx = W / 2, cy = H / 2;
+    const vpK = Math.min(1, Math.max(0.64, W / 1100));
     for (let k = 0; k < idx.length; k++) {
       const i = idx[k];
       const slot = pulseOn ? pulseSlot[i] : -1;
-      let s = scl[i], x, y, n;
+      let s = scl[i] * vpK, x, y, n;
       if (slot >= 0) {
         // a signal pulse: pinned to its trace, riding just above the copper
         x = pulsePos[slot * 2]; y = pulsePos[slot * 2 + 1]; n = PULSE_N;
@@ -481,8 +482,8 @@ export function createHero(canvas, opts = {}) {
   const TRACE_N = 0.9;       // trace layer lift along n̂ [world]
   const FACE_N = 0.2;        // solder-mask quad, just under the copper
   const PHOTO_N = 0.1;       // photoreal board, just under the mask it replaces
-  const PHOTO_MAX = 0.92;    // photo opacity at t = 1
-  const LINE_DIM = 0.55;     // the line layers step back to this once the photo has landed
+  const PHOTO_MAX = 0.66;    // toned-down photo opacity to prevent blue glare
+  const LINE_DIM = 0.34;     // the line layers step back to this once the photo has landed
   const SILK_N = 1.4;        // silkscreen sits on top of the mask
   const PULSE_N = 2.4;       // signal pulses ride above the traces
   const SILK_F = 0.024;      // silkscreen cap height, as a fraction of the board height
@@ -549,7 +550,7 @@ export function createHero(canvas, opts = {}) {
   // DoubleSide: the quad's winding flips with the BOARD_ROT knob, and a culled photo is a
   // silent failure — this is the one word that survives any rotation.
   const photoMat = new THREE.MeshBasicMaterial({
-    transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide,
+    color: 0xbccad8, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide,
   });
   const photoMesh = new THREE.Mesh(photoGeo, photoMat);
   photoMesh.renderOrder = -2;                  // under the mask (-1), which is under the copper
@@ -605,21 +606,12 @@ export function createHero(canvas, opts = {}) {
     for (const p of j.pads) pv += p.shape === 'oval' || p.shape === 'circle' ? 4 : 8;
     padGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pv * 3), 3));
 
-    // silkscreen: a sample of the reference designators, plus the JAKIE mark on the mask
+    // silkscreen: a sample of the reference designators (board photo already carries the JAKIE mark)
     for (let i = 0; i < j.silk.length; i += SILK_EVERY) {
       const sp = textSprite(j.silk[i].text);
       sp.userData.b = [j.silk[i].x, j.silk[i].y];
       silkGrp.add(sp);
     }
-    const tex = new THREE.TextureLoader().load(opts.logoUrl || LOGO_URL, undefined, undefined,
-      () => console.warn('board morph: silkscreen logo missing —', opts.logoUrl || LOGO_URL));
-    tex.colorSpace = THREE.SRGBColorSpace;
-    const logo = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false,
-      blending: THREE.AdditiveBlending,
-    }));
-    logo.userData.box = [0.5, 0.84];             // centre-bottom of what the viewer sees
-    silkGrp.add(logo);
 
     if (j.photo) {
       const pt = new THREE.TextureLoader().load(j.photo.url, undefined, undefined,
@@ -883,7 +875,7 @@ export function createHero(canvas, opts = {}) {
   // the (negative) pitch lifts the fingertips to the up-right diagonal the composition wants.
   const BAND_YAW = 90;       // knob: yaw [deg]
   const BAND_PITCH = -14;    // knob: pitch [deg]
-  const BAND_OP = 0.42;      // final line opacity
+  const BAND_OP = 0.32;      // final line opacity
   const DOCK_FIT = 1.0;      // knob: board size in the berth, 1 = exactly the dock's X extent
   const DOCK_DIM = 0.72;     // knob: how far the copper steps back once the board is on the wrist
 
@@ -899,7 +891,7 @@ export function createHero(canvas, opts = {}) {
 
   // the ALGO beat's ghost dim, and the exit's restore of it. One multiplier, three readers
   // (updateMorph, updateBand, updateArm), so no layer can drift out of step with the others.
-  const algoDim = () => 1 - 0.75 * ss(algoT) * (1 - ss(exitT));
+  const algoDim = () => 1 - 0.88 * ss(algoT) * (1 - ss(exitT));
 
   // how far the board has travelled into the berth. Read by updateBand (the transform) and by
   // updateMorph (the copper steps back with it — 1115 additive trace segments squeezed into a
@@ -1022,7 +1014,7 @@ export function createHero(canvas, opts = {}) {
   // above it. −90° about X swings model +z onto world +y (world z picks up −model y), so the
   // rotated box measures TALL in y — which is exactly what the fit below wants.
   const ARM_ROT = -90;       // knob: roll about the arm's own X [deg]
-  const ARM_OP = 0.38;       // final line opacity
+  const ARM_OP = 0.30;       // final line opacity
   const DOLLY2 = 2.05;       // camera distance multiplier at t2 = 1 (extends DOLLY)
   const LOOK_DRIFT = 0.35;   // look-at drift toward the arm, as a fraction of its x
 
@@ -1277,20 +1269,20 @@ export function createHero(canvas, opts = {}) {
   const SAT_HZ = 0.10;       // rad/s — a drift, not a spin
   // Both sizes are fractions of the SCREEN height, solved against each star's own distance —
   // a star has no true size, only a magnitude, so distance must not shrink it.
-  const PL_BASE = 0.055;      // overview star size (spikes included)
-  const PL_ZOOM_H = 0.5;      // …and the focused one, zoomed
-  const PL_ANCHOR_X = -0.16;  // …parked left of centre [·W world]
+  const PL_BASE = 0.048;      // overview star size (spikes included)
+  const PL_ZOOM_H = 0.28;     // restrained focused star so spikes don't blind or stab cards
+  const PL_ANCHOR_X = -0.18;  // …parked left of centre [·W world]
   const PL_DIM = 0.25;        // unfocused stars' opacity multiplier once zoomed
-  const PL_SHRINK = 0.8;      // …and their scale multiplier
-  const PL_TW_HZ = 0.4;       // breathing twinkle: rate, and its scale / opacity swing
-  const PL_TW_S = 0.05, PL_TW_O = 0.04;
+  const PL_SHRINK = 0.75;     // …and their scale multiplier
+  const PL_TW_HZ = 0.24;      // gentle calm shimmer instead of anxious flashing
+  const PL_TW_S = 0.02, PL_TW_O = 0.02;
   const FIN_DOLLY = 2.4;      // camera distance multiplier at t5 = 1
   const RING_R = 0.42;        // orbit ring semi-major axis [·H world], scaled with the dolly
   const RING_RY = 0.66;       // …minor/major axis: an ellipse, so its slow spin is visible
   const RING_TILT = 18 * Math.PI / 180;
   const RING_SPIN = 0.06;     // rad/s
 
-  let planets = null, sats = null, jourT = 0, finT = 0, planetIdx = 0, focusF = 0, starT = 0;
+  let planets = null, sats = null, jourT = 0, writeT = 0, finT = 0, planetIdx = 0, focusF = 0, starT = 0;
   const starS = new Float32Array(PLANETS.length);   // per-star base scale / opacity, written by
   const starO = new Float32Array(PLANETS.length);   // updateJourney, twinkled in drawFrame
   const starK = new Float32Array(PLANETS.length);   // …and how zoomed-in on it we are (0…1)
@@ -1363,10 +1355,10 @@ export function createHero(canvas, opts = {}) {
       for (let x = 0; x < S; x++) {
         const dx = x - c;
         const u = (dx + dy) * R2, v = (dx - dy) * R2;
-        let i = e(Math.hypot(dx, dy), core)                        // core
-              + e(dx, sw) * el(dy) + e(dy, sw) * el(dx)            // + and × spikes…
-              + dgain * (e(u, sw) * e(v, dlen) + e(v, sw) * e(u, dlen))
-              + 0.16 * e(Math.hypot(dx, dy), halo);                // halo
+        let i = 0.85 * e(Math.hypot(dx, dy), core)                 // restrained core
+              + 0.62 * (e(dx, sw) * el(dy) + e(dy, sw) * el(dx))   // calmer + spikes
+              + 0.32 * (e(u, sw) * e(v, dlen) + e(v, sw) * e(u, dlen))
+              + 0.10 * e(Math.hypot(dx, dy), halo);                // softer halo
         if (i > 1) i = 1;
         // ice at the faint edges, near-white in the hot middle — the site's one accent
         const k = (y * S + x) * 4;
@@ -1404,7 +1396,7 @@ export function createHero(canvas, opts = {}) {
   const jxyz = new Float32Array(3);
 
   function updateJourney() {
-    const t = jourT, fin = ss(finT);
+    const t = jourT, wDim = 1 - 0.90 * ss(writeT), fin = ss(finT);
     ringMat.opacity = 0.18 * fin;
     ring.visible = ringMat.opacity > 0.004;
     if (ring.visible) {
@@ -1440,7 +1432,7 @@ export function createHero(canvas, opts = {}) {
 
       planets[i].position.copy(jp);
       starS[i] = r > 1e-4 ? r : 1e-4;
-      starO[i] = born * (1 - (1 - PL_DIM) * away) * (1 - 0.45 * fin);
+      starO[i] = born * (1 - (1 - PL_DIM) * away) * (1 - 0.45 * fin) * wDim;
       starK[i] = k;
       planets[i].visible = starO[i] > 0.004;
 
@@ -1458,7 +1450,7 @@ export function createHero(canvas, opts = {}) {
       satO[i] = starO[p];
     }
     linkGeo.attributes.position.needsUpdate = true;
-    linkMat.opacity = 0.45 * stg(t, 0.18, 0.45) * (1 - 0.75 * zoom) * (1 - fin);
+    linkMat.opacity = 0.45 * stg(t, 0.18, 0.45) * (1 - 0.75 * zoom) * (1 - fin) * wDim;
     links.visible = linkMat.opacity > 0.004;
     journeyGrp.visible = t > 0.001;
   }
@@ -1468,6 +1460,11 @@ export function createHero(canvas, opts = {}) {
     jourT = t > 0 ? (t < 1 ? t : 1) : 0;
     if (jourT > 0) buildPlanets();
     updateMorph();               // -> updateArm() -> updateJourney(): fabric, beads, planets
+  }
+
+  function setWriting(t) {
+    writeT = t > 0 ? (t < 1 ? t : 1) : 0;
+    updateJourney();
   }
 
   // which planet the zoom is on. focusF eases toward it in the rAF loop (snapped in advance).
@@ -1487,7 +1484,7 @@ export function createHero(canvas, opts = {}) {
   // the canvas `antialias` flag does nothing once we render into composer targets, and
   // 1px additive lines crawl badly without MSAA — so ask the targets for it directly
   composer.renderTarget1.samples = composer.renderTarget2.samples = Q.msaa;
-  const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.55 * Q.bloomK, 0.3, 0.72);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.22 * Q.bloomK, 0.25, 0.86);
   // …and the constructor's resolution is DEAD: addPass and composer.setSize both call
   // pass.setSize(effectiveW, effectiveH), which overwrites it. Scaling the numbers on the way
   // in is therefore the only bloom-resolution knob that survives a resize. Half-res costs the
@@ -1672,7 +1669,7 @@ export function createHero(canvas, opts = {}) {
       if (Math.abs(planetIdx - focusF) < 1e-3) focusF = planetIdx;
       updateJourney();
     }
-    trackCamera(0.05);
+    trackCamera(1 - Math.exp(-8 * dt));
 
     updateFabric();
     drawFrame(dt);
@@ -1709,6 +1706,7 @@ export function createHero(canvas, opts = {}) {
     setAlgo,
     setExit,
     setJourney,
+    setWriting,
     setPlanet,
     setFinale,
     project,
@@ -1797,6 +1795,7 @@ export function createHero(canvas, opts = {}) {
     setAlgo,
     setExit,
     setJourney,
+    setWriting,
     setPlanet,
     setFinale,
     project,

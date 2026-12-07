@@ -8,12 +8,6 @@
    "url": "https://callsymmetryecho.github.io/2025/06/03/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/%E6%9E%84%E5%BB%BA%E6%B7%B1%E5%BA%A6%E5%B7%A5%E4%BD%9C%20Flow/"
   },
   {
-   "title": "Maximum Likelihood and Linear Neural Networks",
-   "date": "2024-01-01",
-   "excerpt": "From Gaussian noise to the squared loss — how the MLE view makes linear networks make sense.",
-   "url": "https://callsymmetryecho.github.io/2024/01/01/%E6%8A%80%E6%9C%AF%E7%AC%94%E8%AE%B0/%E6%9E%81%E5%A4%A7%E4%BC%BC%E7%84%B6%E4%BC%B0%E8%AE%A1%E9%97%AE%E9%A2%98%E4%B8%8E%E7%BA%BF%E6%80%A7%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C/"
-  },
-  {
    "title": "An Intuition for Cross-Entropy",
    "date": "2024-12-31",
    "excerpt": "Information theory without tears: encoding, surprise, and why cross-entropy is the honest score.",
@@ -24,6 +18,12 @@
    "date": "2024-12-31",
    "excerpt": "When libc.so.6 or ld-linux vanishes: preloading the dynamic linker by absolute path as a lifeline.",
    "url": "https://callsymmetryecho.github.io/2024/12/31/Linux/%E5%A6%82%E4%BD%95%E7%B4%A7%E6%80%A5%E4%BF%AE%E5%A4%8D%EF%BC%8C%E5%BD%93%E4%BD%A0%E5%9C%A8linux%E4%B8%AD%E5%B9%B2%E7%A9%BF%E4%BA%86libc%E4%B8%A2%E4%BA%86libc.so.6%2Cld-linux-x86-64.so.2%E5%85%B6%E4%B8%AD%E4%B8%80%E4%B8%AA/"
+  },
+  {
+   "title": "Maximum Likelihood and Linear Neural Networks",
+   "date": "2024-01-01",
+   "excerpt": "From Gaussian noise to the squared loss — how the MLE view makes linear networks make sense.",
+   "url": "https://callsymmetryecho.github.io/2024/01/01/%E6%8A%80%E6%9C%AF%E7%AC%94%E8%AE%B0/%E6%9E%81%E5%A4%A7%E4%BC%BC%E7%84%B6%E4%BC%B0%E8%AE%A1%E9%97%AE%E9%A2%98%E4%B8%8E%E7%BA%BF%E6%80%A7%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C/"
   }
  ]
 }

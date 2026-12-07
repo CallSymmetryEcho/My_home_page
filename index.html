@@ -4,18 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bin Lian — Commanding Matter with Fields</title>
+<meta name="description" content="Bin Lian — PhD Researcher at Texas Materials Institute, UT Austin. Commanding matter with physical fields (light, heat, electric, solvation) and building AI-closed-loop hardware.">
+<meta property="og:title" content="Bin Lian — Commanding Matter with Fields">
+<meta property="og:description" content="Nanoscale field control, self-built robotics &amp; electronics, and learned control policies.">
+<meta property="og:type" content="website">
+<meta name="color-scheme" content="dark">
 <link rel="icon" type="image/png" href="image/logo-bin.png">
 <style>
   :root {
-    --bg: #000004;
-    --text: #f4f7f7;
-    --text-dim: #8b9498;
+    --bg: #03050a;
+    --text: #f4f7f9;
+    --text-mid: #d0dae0;
+    --text-dim: #a4b2ba;
     --accent: #8de9ec;          /* the V-term and the slider. Nothing else. */
     --accent-warm: #ffd9a0;     /* the board's gold pads + the amber tracers. CV button only. */
-    --text-mid: #b9c2c5;
-    --hair: rgba(255,255,255,0.10);
+    --hair: rgba(255,255,255,0.13);
+    --panel-bg: rgba(7, 11, 20, 0.86);
+    --panel-border: rgba(255, 255, 255, 0.11);
     --mono: ui-monospace, "SF Mono", Menlo, monospace;
-    --tl-gutter: 210px;         /* the right column the time machine reserves for its labels */
+    --tl-gutter: 216px;         /* the right column the time machine reserves for its labels */
   }
   * { margin: 0; box-sizing: border-box; }
   [hidden] { display: none !important; }   /* beats the display rules below on fail-soft paths */
@@ -42,7 +49,7 @@
        contact [9.2,9.5]
      (the one invariant is sum(panes) − 1 = C0 + CFIN, i.e. the page ends when the finale
       does — adding WRITING pushed C0 from 8.1 to 9.2 and the document from 9.4H to 10.5H.) */
-  .pane-tall { height: 460vh; height: 460dvh; }
+  .pane-tall { height: 390vh; height: 390dvh; }
   .pane-journey { height: 220vh; height: 220dvh; }
   .pane-writing { height: 110vh; height: 110dvh; }
   .pane-contact { height: 60vh; height: 60dvh; }
@@ -53,8 +60,9 @@
     position: fixed; top: 0; left: 0; right: 0; height: 64px; z-index: 10;
     display: flex; align-items: center; justify-content: space-between;
     padding: 0 clamp(20px, 4vw, 44px);
+    background: rgba(3, 5, 10, 0.72);
     border-bottom: 1px solid var(--hair);
-    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   }
   .nav .mark {
     font-size: 13px; font-weight: 500; letter-spacing: .34em;
@@ -67,7 +75,7 @@
      same pass that lights the timeline tick, so the two can never disagree. */
   .nav nav { display: flex; align-items: center; gap: clamp(16px, 2.2vw, 30px); }
   .nav nav a {
-    position: relative; font-family: var(--mono); font-size: 11px; letter-spacing: .18em;
+    position: relative; font-family: var(--mono); font-size: 12px; letter-spacing: .16em;
     color: var(--text-dim); text-decoration: none; transition: color .25s ease;
   }
   /* the underline is drawn, not toggled: scaleX from the left on both hover and .on */
@@ -81,12 +89,14 @@
   .nav nav a:hover::after, .nav nav a.on::after { transform: scaleX(1); }
   /* the CV is not a section — it is the one warm thing up here, same voice as the journey
      card's DOWNLOAD CV. Shared with the phone menu's chip, hence the two-selector rule. */
-  .nav nav .nav-cv, .menu .nav-cv {
-    font-family: var(--mono); font-size: 11px; letter-spacing: .18em; text-decoration: none;
-    border: 1px solid rgba(255,217,160,.5); border-radius: 2px; padding: 5px 12px;
+  .nav nav .nav-cv, .menu .nav-cv, .nav-cv-mobile {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .16em; text-decoration: none;
+    border: 1px solid rgba(255,217,160,.55); border-radius: 4px; padding: 5px 12px;
     color: var(--accent-warm);
     transition: color .25s ease, border-color .25s ease, background-color .25s ease;
   }
+  .nav-cv-mobile { display: none; }
+  .nav-actions { display: flex; align-items: center; gap: 10px; }
   .nav nav .nav-cv::after { display: none; }
   .nav nav .nav-cv:hover, .menu .nav-cv:hover {
     background: rgba(255,217,160,.12); border-color: rgba(255,217,160,.9); color: #fff1da;
@@ -148,95 +158,123 @@
   .menu.open .m-cv  { transition-delay: .32s; }
 
   .hero-copy {
-    position: fixed; left: 50%; top: 72%; transform: translateX(-50%);
+    position: fixed; left: 50%; top: 64%; transform: translateX(-50%); z-index: 3;
     text-align: center; pointer-events: none; user-select: none;
-    opacity: 0; animation: fadein 1.6s ease 2.8s forwards;
-    /* soft dark scrim so the copy stays legible over the bright fabric lines */
-    padding: 26px 36px; white-space: nowrap;
-    background: radial-gradient(ellipse 100% 100% at center, rgba(0,0,4,0.78) 30%, rgba(0,0,4,0) 75%);
-    transition: opacity .5s ease;
+    opacity: 0; animation: fadein 0.9s ease 0.6s forwards;
+    padding: 22px 32px; max-width: min(740px, 92vw);
+    background: rgba(5, 8, 16, 0.78);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.08); border-radius: 12px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    transition: opacity .45s ease;
   }
   /* !important so it beats the intro animation's forwards fill without cancelling it */
-  .hero-copy.inactive { opacity: 0 !important; }
+  .hero-copy.inactive { opacity: 0 !important; pointer-events: none !important; }
+  .hero-copy:not(.inactive) .hero-ctas a,
+  .hero-copy:not(.inactive) .hero-ctas button { pointer-events: auto; }
   @keyframes fadein { to { opacity: 1; } }
   .id-line {
-    font-family: var(--mono); font-size: 11px; letter-spacing: .22em;
-    text-transform: uppercase; color: var(--text-dim); margin-bottom: 14px;
+    font-family: var(--mono); font-size: 12px; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--text-dim); margin-bottom: 12px;
   }
   .tagline {
-    font-size: clamp(15px, 2.2vw, 21px); font-weight: 300;
-    color: var(--text); max-width: 34em; line-height: 1.5;
+    font-size: clamp(16px, 2.2vw, 22px); font-weight: 300;
+    color: var(--text); max-width: 34em; margin: 0 auto; line-height: 1.48;
   }
+  .hero-ctas {
+    display: flex; justify-content: center; align-items: center; gap: 12px;
+    margin-top: 18px; flex-wrap: wrap;
+  }
+  .hero-btn {
+    appearance: none; cursor: pointer; text-decoration: none;
+    font-family: var(--mono); font-size: 12px; letter-spacing: .14em;
+    padding: 8px 16px; border-radius: 4px;
+    transition: background-color .25s ease, border-color .25s ease, color .25s ease;
+  }
+  .hero-btn-primary {
+    background: rgba(141, 233, 236, 0.12); border: 1px solid rgba(141, 233, 236, 0.45);
+    color: var(--accent);
+  }
+  .hero-btn-primary:hover { background: rgba(141, 233, 236, 0.22); border-color: var(--accent); color: #e8feff; }
+  .hero-btn-cv {
+    background: rgba(255, 217, 160, 0.08); border: 1px solid rgba(255, 217, 160, 0.5);
+    color: var(--accent-warm);
+  }
+  .hero-btn-cv:hover { background: rgba(255, 217, 160, 0.18); border-color: var(--accent-warm); color: #fff4e2; }
   .hint {
-    font-family: var(--mono); font-size: 11px; color: var(--text-dim);
-    margin-top: 26px; letter-spacing: .08em; opacity: .75;
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    margin-top: 16px; letter-spacing: .05em;
+  }
+  .hint-touch { display: none; }
+  @media (pointer: coarse), (max-width: 760px) {
+    .hint-desktop { display: none; }
+    .hint-touch { display: inline; }
   }
 
   /* Lower-left, so the formation keeps the centre of the frame to itself.
      All four stack in the same spot now — one is .active at a time, the rest crossfade out. */
   .field-card {
     /* 110px floor: below ~586px tall, 14vh would sit the card on top of the dock */
-    position: fixed; left: clamp(20px, 6vw, 80px); bottom: max(14vh, 110px); z-index: 2;
-    max-width: 30em; pointer-events: none; user-select: none;
+    position: fixed; left: clamp(20px, 5vw, 72px); bottom: max(14vh, 112px); z-index: 2;
+    max-width: 31em; pointer-events: none; user-select: none;
     opacity: 0; transform: translateY(14px);
-    transition: opacity .6s ease, transform .6s ease;
-    /* same trick as .hero-copy: a soft dark scrim so the copy wins against the fabric lines */
+    transition: opacity .45s ease, transform .45s ease;
     padding: 22px 26px;
-    background: radial-gradient(ellipse 115% 115% at 35% 50%, rgba(0,0,4,0.82) 40%, rgba(0,0,4,0) 78%);
+    background: var(--panel-bg);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--panel-border); border-radius: 10px;
+    box-shadow: 0 14px 42px rgba(0, 0, 0, 0.55);
   }
   .field-card.active { opacity: 1; transform: translateY(0); }
   /* pointer-events:auto may only exist behind a visible-state selector — a faded card
      must never keep clickable ghosts hovering over the scene */
-  .field-card.active a { pointer-events: auto; color: var(--text-dim); }
-  .field-card a { color: var(--text-dim); }
+  .field-card.active a { pointer-events: auto; color: var(--accent); }
+  .field-card a { color: var(--accent); }
   .fc-kicker {
-    font-family: var(--mono); font-size: 11px; letter-spacing: .22em;
-    color: var(--text-dim); opacity: .65;
+    font-family: var(--mono); font-size: 12px; letter-spacing: .2em;
+    color: var(--text-dim);
   }
   .fc-title {
-    font-size: clamp(22px, 2.2vw, 26px); font-weight: 300; color: var(--text);
-    margin: 13px 0 14px; letter-spacing: -.005em;
+    font-size: clamp(22px, 2.2vw, 27px); font-weight: 300; color: var(--text);
+    margin: 10px 0 12px; letter-spacing: -.005em;
   }
   /* the centrepiece: the one equation the work turns on, same voice as the hero panel */
   .fc-eq {
     font-family: Georgia, 'Times New Roman', serif; font-style: italic;
-    font-size: 19px; line-height: 1.7; color: var(--text); margin-bottom: 16px;
+    font-size: 19px; line-height: 1.65; color: var(--text); margin-bottom: 14px;
   }
   .fc-eq .v-term { color: var(--accent); }
   .fc-body { font-size: 15px; line-height: 1.65; color: var(--text-mid); }
   .fc-facts {
-    font-family: var(--mono); font-size: 11px; letter-spacing: .05em;
-    color: var(--accent); opacity: .8; margin-top: 18px; line-height: 1.7;
+    font-family: var(--mono); font-size: 12.5px; letter-spacing: .04em;
+    color: var(--accent); margin-top: 16px; line-height: 1.65;
   }
   .fc-pub {
-    font-family: var(--mono); font-size: 11px; letter-spacing: .05em; color: var(--text-dim);
+    font-family: var(--mono); font-size: 12px; letter-spacing: .05em; color: var(--text-dim);
     margin-top: 10px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
   }
   .chip {
-    border: 1px solid var(--hair); border-radius: 2px; padding: 3px 7px;
-    font-size: 9.5px; letter-spacing: .16em; color: var(--text-dim);
+    border: 1px solid rgba(255,255,255,0.18); border-radius: 3px; padding: 3px 8px;
+    font-size: 11px; letter-spacing: .12em; color: var(--text-mid);
+    background: rgba(255,255,255,0.04);
   }
-  /* ---------------------------------------------------------------- the works registry
-     js/data/works.json, rendered under the card that owns each key. One row per paper or
-     project: title, its status chip, and an arrow only where there is something to open.
-     Same mono voice as .fc-pub, one step dimmer — the card's prose stays the loud thing. */
-  .fc-works { margin-top: 12px; display: flex; flex-direction: column; gap: 4px; }
+  .fc-works { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
   .fc-works > b {
-    font-family: var(--mono); font-size: 9.5px; font-weight: 400; letter-spacing: .2em;
-    color: var(--text-dim); opacity: .5; margin-bottom: 2px;
+    font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .16em;
+    color: var(--text-dim); margin-bottom: 2px;
   }
   .fw-row {
     display: flex; align-items: baseline; gap: 8px;
-    font-family: var(--mono); font-size: 11px; letter-spacing: .03em; line-height: 1.5;
-    color: var(--text-dim); opacity: .82;
+    font-family: var(--mono); font-size: 12.5px; letter-spacing: .02em; line-height: 1.5;
+    color: var(--text-mid);
   }
   .fw-row .fw-t { flex: 1 1 auto; }
   .fw-row .chip { flex: 0 0 auto; white-space: nowrap; }
   .field-card .fw-row a {
-    flex: 0 0 auto; color: var(--accent); text-decoration: none; opacity: .7;
+    flex: 0 0 auto; color: var(--accent); text-decoration: none;
     transition: opacity .25s ease;
   }
-  .field-card .fw-row a:hover { opacity: 1; }
+  .field-card .fw-row a:hover { text-decoration: underline; }
   /* the chapter card: same voice, one line wider — its fact list is the longest on the site */
   .mc { max-width: 32em; }
   .mc .fc-facts { line-height: 1.9; }
@@ -268,74 +306,55 @@
      star parks left of centre. Text stays left-aligned — a right-ragged block reads as a
      pull-quote, and these are facts. */
   .jn-card {
-    /* --tl-gutter, not a vw clamp: the timeline's label is sized in px, so the column it
-       needs is the same width on every viewport. The field cards never had to care — they
-       live bottom-LEFT — but a right-hand card lands straight on top of it. */
-    /* the vw cap keeps the card clear of the star's spikes on narrow desktops — the star is
-       anchored at a fixed fraction of W, so the two close in on each other as W shrinks */
-    left: auto; right: var(--tl-gutter); bottom: max(16vh, 120px); max-width: min(24em, 36vw);
-    background: radial-gradient(ellipse 118% 118% at 60% 50%, rgba(0,0,4,0.86) 44%, rgba(0,0,4,0) 80%);
+    left: auto; right: var(--tl-gutter); bottom: max(16vh, 120px); max-width: min(26em, 38vw);
+    background: var(--panel-bg);
   }
-  /* the crest lives HERE now, not on the star — a star has no logo on it. Height-locked
-     because the four assets are wildly different aspects (a square seal vs wordmarks). */
-  .jn-crest { display: block; height: 34px; width: auto; opacity: .85; margin-bottom: 14px; }
+  .jn-crest { display: block; height: 34px; width: auto; opacity: .92; margin-bottom: 14px; }
   .jn-deg {
-    font-family: var(--mono); font-size: 11px; letter-spacing: .1em;
+    font-family: var(--mono); font-size: 12.5px; letter-spacing: .08em;
     color: var(--text-dim); margin: -4px 0 15px;
   }
-  /* the one call to action in the whole chapter, so it gets a border and nothing else — and it
-     is the ONE warm thing on the site, echoing the board's gold pads and the amber tracers */
   .field-card a.jn-cv {
-    display: inline-block; margin-top: 22px; padding: 11px 20px;
-    border: 1px solid rgba(255,217,160,.55); border-radius: 3px;
-    font-family: var(--mono); font-size: 10px; letter-spacing: .2em;
+    display: inline-block; margin-top: 20px; padding: 10px 20px;
+    border: 1px solid rgba(255,217,160,.6); border-radius: 4px;
+    font-family: var(--mono); font-size: 12px; letter-spacing: .16em;
     color: var(--accent-warm); text-decoration: none;
     transition: background-color .3s ease, color .3s ease, border-color .3s ease;
   }
-  .field-card a.jn-cv:hover { background: rgba(255,217,160,.12); border-color: rgba(255,217,160,.9); color: #fff1da; }
+  .field-card a.jn-cv:hover { background: rgba(255,217,160,.14); border-color: rgba(255,217,160,.95); color: #fff1da; }
 
-  /* ---------------------------------------------------------------- chapter 03 — journey
-     One label per star cluster. Each is pinned to its cluster's PROJECTED screen position
-     (scene3d.project, driven every frame), because the sheet is tilted and the camera moves:
-     a viewport percentage would sit next to the wrong star. */
-  /* …and the machine beat's two, on the far ends of the signal fan-out. Same idiom, same
-     projection driver — the only difference is that these ride WORLD anchors (hero.anchors),
-     because neither the arm's column nor the nano node was ever on the sheet. */
   .jr-node, .mc-node {
     position: fixed; left: 0; top: 0; z-index: 2;
-    font-family: var(--mono); font-size: 11px; letter-spacing: .2em;
-    color: var(--text-dim); white-space: nowrap;
-    opacity: 0; transition: opacity .6s ease; pointer-events: none; user-select: none;
-    text-shadow: 0 0 10px rgba(0,0,4,.95), 0 0 4px rgba(0,0,4,.95);
+    font-family: var(--mono); font-size: 12px; letter-spacing: .14em;
+    color: var(--text); white-space: nowrap;
+    padding: 4px 10px; border-radius: 4px;
+    background: rgba(6, 10, 18, 0.78); border: 1px solid rgba(255,255,255,0.12);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    opacity: 0; transition: opacity .45s ease; pointer-events: none; user-select: none;
   }
-  .jr-node.active, .mc-node.active { opacity: .85; }
-  .mc-node .chip { display: inline-block; margin-left: 9px; vertical-align: 1px; }
-  /* the two satellites: COMPANION cards — the same crest-over-name composition as a stop
-     card, at a third the size, hanging off their little star by a hairline. Same .jr-node
-     idiom (fixed, transform-driven, inert), so placeSats just moves them; they only exist
-     while the map is zoomed onto the school they orbit. */
+  .jr-node.active, .mc-node.active { opacity: 1; }
+  .mc-node .chip { display: inline-block; margin-left: 9px; vertical-align: 0; }
   .jr-sat {
-    display: inline-flex; flex-direction: column; align-items: center; gap: 3px;
-    padding: 9px 13px; border: 1px solid rgba(255,255,255,.14);
-    background: rgba(0,0,4,.62); border-radius: 3px;
+    display: inline-flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 10px 14px; border: 1px solid rgba(255,255,255,.18);
+    background: rgba(7, 11, 20, 0.88); border-radius: 6px;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
   }
-  .jr-sat.active { opacity: .85; }
-  /* the thread it hangs from — centred on the card's top edge, pointing back at the star */
+  .jr-sat.active { opacity: 1; }
   .jr-sat::before {
     content: ''; position: absolute; bottom: 100%; left: 50%;
-    width: 1px; height: 10px; background: rgba(255,255,255,.25);
+    width: 1px; height: 10px; background: rgba(255,255,255,.32);
   }
   .sat-crest {
-    display: block; height: 25px; width: auto; opacity: .9;
-    filter: drop-shadow(0 0 6px rgba(190,225,255,.3));   /* a little starlight around it */
+    display: block; height: 26px; width: auto; opacity: .95;
+    filter: drop-shadow(0 0 4px rgba(190,225,255,.25));
   }
-  .jr-sat b { font-weight: normal; font-size: 9px; letter-spacing: .16em; }
-  .jr-sat i { font-style: normal; font-size: 8px; color: var(--text-dim); }
-  /* the companion facts, restated on the USTC card ONLY where the orbit can't carry them
-     (≤430px hides .jr-sat i) — see the small-screens block */
+  .jr-sat b { font-weight: 500; font-size: 11px; letter-spacing: .12em; color: var(--text); }
+  .jr-sat i { font-style: normal; font-size: 10.5px; color: var(--text-dim); }
   .jn-sat {
-    display: none; font-family: var(--mono); font-size: 10px; letter-spacing: .04em;
-    line-height: 1.85; color: var(--text-dim); opacity: .8; margin-top: 12px;
+    display: none; font-family: var(--mono); font-size: 11.5px; letter-spacing: .04em;
+    line-height: 1.75; color: var(--text-mid); margin-top: 12px;
   }
 
   /* ---------------------------------------------------------------- chapter 04 — writing
@@ -344,72 +363,87 @@
      centre-right against --tl-gutter (the star parks left of centre, same as the journey's
      detail card) and the four posts come out of js/data/blog.json. */
   .wr {
-    position: fixed; right: var(--tl-gutter); top: 50%; z-index: 2;
-    transform: translateY(-50%) translateY(14px);
-    width: min(46em, 52vw); user-select: none;
+    position: fixed; left: 50%; top: 50%; z-index: 2;
+    transform: translate(-50%, -50%) translateY(14px);
+    width: min(760px, calc(100vw - 260px)); user-select: none;
     opacity: 0; pointer-events: none;
-    transition: opacity .7s ease, transform .7s ease;
-    padding: 24px 28px;
-    background: radial-gradient(ellipse 118% 118% at 55% 50%, rgba(0,0,4,0.88) 46%, rgba(0,0,4,0) 82%);
+    transition: opacity .45s ease, transform .45s ease;
+    padding: 26px 30px;
+    background: var(--panel-bg);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--panel-border); border-radius: 12px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
   }
-  .wr.active { opacity: 1; transform: translateY(-50%); }
-  .wr-intro { font-size: 15px; line-height: 1.65; color: var(--text-mid); margin: 13px 0 22px; }
-  /* 2×2 at 1440 AND at 1024 (the gutter leaves ~530px there, i.e. ~250px a card); one column
-     only once the two would go narrower than a title line. */
-  .wr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+  .wr.active { opacity: 1; transform: translate(-50%, -50%); }
+  .wr-intro { font-size: 15px; line-height: 1.65; color: var(--text-mid); margin: 10px 0 20px; }
+  .wr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .wr.active .wr-card { pointer-events: auto; }
   .wr-card {
     display: block; text-decoration: none;
-    border: 1px solid var(--hair); border-radius: 3px; padding: 13px 15px;
-    transition: border-color .3s ease, background-color .3s ease;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--hair); border-radius: 6px; padding: 15px 17px;
+    transition: border-color .25s ease, background-color .25s ease;
   }
-  .wr-card:hover { border-color: rgba(141,233,236,.45); background: rgba(141,233,236,.05); }
-  .wr-t { font-size: 14px; font-weight: 300; line-height: 1.4; color: var(--text); }
+  .wr-card:hover { border-color: rgba(141,233,236,.5); background: rgba(141,233,236,.07); }
+  .wr-t { font-size: 15px; font-weight: 400; line-height: 1.4; color: var(--text); }
   .wr-d {
-    font-family: var(--mono); font-size: 10px; letter-spacing: .14em;
-    color: var(--text-dim); opacity: .7; margin-top: 7px;
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em;
+    color: var(--text-dim); margin-top: 6px;
   }
   .wr-x {
-    font-size: 12px; line-height: 1.55; color: var(--text-mid); opacity: .7; margin-top: 9px;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    font-size: 13px; line-height: 1.55; color: var(--text-mid); margin-top: 9px;
   }
   .wr.active .wr-more { pointer-events: auto; }
   .wr-more {
     display: inline-block; margin-top: 20px;
-    font-family: var(--mono); font-size: 10px; letter-spacing: .2em;
-    color: var(--accent); text-decoration: none; opacity: .8;
+    font-family: var(--mono); font-size: 12px; letter-spacing: .16em;
+    color: var(--accent); text-decoration: none;
     transition: opacity .25s ease;
   }
-  .wr-more:hover { opacity: 1; }
+  .wr-more:hover { text-decoration: underline; }
   @media (max-width: 900px) { .wr-grid { grid-template-columns: 1fr; } }
 
-  /* ---------------------------------------------------------------- chapter 05 — contact
-     The outro, and the one MONUMENTAL block on the page: everything else has stepped aside,
-     the camera has pulled far back, and a single orbit ring turns around this. Generous
-     vertical rhythm, everything centred, nothing competing. */
   .outro {
     position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2;
     text-align: center; user-select: none;
-    padding: clamp(38px, 7vh, 74px) clamp(28px, 7vw, 92px);
-    opacity: 0; pointer-events: none; transition: opacity .9s ease;
-    background: radial-gradient(ellipse 95% 95% at center, rgba(0,0,4,0.88) 40%, rgba(0,0,4,0) 78%);
+    padding: clamp(32px, 5.5vh, 56px) clamp(28px, 6vw, 72px);
+    max-width: min(680px, 92vw);
+    opacity: 0; pointer-events: none; transition: opacity .5s ease;
+    background: var(--panel-bg);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--panel-border); border-radius: 14px;
+    box-shadow: 0 20px 56px rgba(0, 0, 0, 0.65);
   }
   .outro.active { opacity: 1; }
-  .outro img { height: 80px; width: auto; display: block; margin: 0 auto clamp(26px, 5vh, 46px); opacity: .92; }
+  .outro img { height: 72px; width: auto; display: block; margin: 0 auto clamp(20px, 4vh, 36px); opacity: .94; }
   .outro-name {
-    font-size: clamp(30px, 5vw, 46px); font-weight: 200; line-height: 1.1;
-    letter-spacing: .3em; text-indent: .3em;   /* re-centre: letter-spacing pads the right edge */
+    font-size: clamp(28px, 4.6vw, 44px); font-weight: 200; line-height: 1.1;
+    letter-spacing: .28em; text-indent: .28em;
     color: var(--text); white-space: nowrap;
   }
   .outro-line {
     font-family: Georgia, 'Times New Roman', serif; font-style: italic;
-    font-size: clamp(16px, 2.1vw, 21px); color: var(--text-mid);
-    margin-top: clamp(20px, 3.6vh, 34px);
+    font-size: clamp(16px, 2vw, 20px); color: var(--text-mid);
+    margin-top: clamp(16px, 3vh, 26px);
   }
+  .outro-email {
+    margin-top: 22px; display: inline-flex; align-items: center; gap: 10px;
+    padding: 7px 14px; border-radius: 6px;
+    background: rgba(255,255,255,0.04); border: 1px solid var(--hair);
+    font-family: var(--mono); font-size: 13px; color: var(--text-mid);
+  }
+  .outro.active .outro-email button { pointer-events: auto; }
+  .copy-btn {
+    appearance: none; cursor: pointer; background: rgba(141,233,236,0.12);
+    border: 1px solid rgba(141,233,236,0.4); border-radius: 4px;
+    padding: 4px 10px; font-family: var(--mono); font-size: 11px; letter-spacing: .12em;
+    color: var(--accent); transition: background-color .2s ease, color .2s ease;
+  }
+  .copy-btn:hover { background: rgba(141,233,236,0.22); color: #eaffff; }
   .outro-links {
     display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
-    gap: 34px; margin-top: clamp(38px, 7vh, 66px);
-    font-family: var(--mono); font-size: 12px; letter-spacing: .2em;
+    gap: 28px; margin-top: clamp(24px, 4.5vh, 42px);
+    font-family: var(--mono); font-size: 12.5px; letter-spacing: .18em;
   }
   .outro.active .outro-links a { pointer-events: auto; }
   .outro-links a {
@@ -418,36 +452,39 @@
   }
   .outro-links a:hover { color: var(--text); }
 
-  /* ---------------------------------------------------------------- field dock
-     The horizontal wayfinder. Bottom-centre, between the formula panel (bottom-left)
-     and the kT slider (bottom-right). Only visible inside the fields section. */
   .dock {
-    position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 3;
-    display: flex; gap: 10px;
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 3;
+    display: flex; gap: 8px; padding: 6px;
+    background: rgba(6, 10, 18, 0.86);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--panel-border); border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
     opacity: 0; pointer-events: none; transition: opacity .3s ease;
   }
   .dock.on { opacity: 1; pointer-events: auto; }
   .dock button {
-    appearance: none; background: none; cursor: pointer;
-    border: 1px solid var(--hair); border-radius: 3px; padding: 10px 16px;
-    font-family: var(--mono); font-size: 10px; letter-spacing: .18em; line-height: 1.4;
+    appearance: none; background: transparent; cursor: pointer;
+    border: 1px solid transparent; border-radius: 5px; padding: 9px 15px;
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: .14em; line-height: 1.35;
     color: var(--text-dim); text-align: center;
-    transition: color .3s ease, border-color .3s ease;
+    transition: color .25s ease, border-color .25s ease, background-color .25s ease;
   }
-  .dock button b { display: block; font-weight: 400; opacity: .5; margin-bottom: 5px; }
-  .dock button:hover { color: var(--text); }
-  .dock button.on { border-color: rgba(141,233,236,.45); color: var(--text); }
-  .dock button.on b { opacity: .75; }
-  /* the unifier: one line naming what all four field equations now share. Gated off the FIELDS
-     dock's own .on via a sibling selector, so it cannot drift out of sync — and kept OUT of the
-     dock's flex box so dock layout is untouched. */
+  .dock button b { display: block; font-weight: 500; opacity: .7; margin-bottom: 3px; font-size: 10.5px; }
+  .dock button:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+  .dock button.on {
+    background: rgba(141, 233, 236, 0.14);
+    border-color: rgba(141, 233, 236, 0.7);
+    color: var(--text);
+  }
+  .dock button.on b { color: var(--accent); opacity: 1; }
   .dock-cap {
     position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%); z-index: 3;
-    font-family: var(--mono); font-size: 10px; letter-spacing: .18em;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .16em;
     color: var(--text-dim); white-space: nowrap;
+    padding: 3px 10px; border-radius: 4px; background: rgba(5, 8, 16, 0.72);
     opacity: 0; pointer-events: none; user-select: none; transition: opacity .3s ease;
   }
-  #fdock.on ~ .dock-cap { opacity: .7; }
+  #fdock.on ~ .dock-cap { opacity: .92; }
 
   /* ---------------------------------------------------------------- guidance
      Two hints, and both are one-shot — nobody should have to be told twice, and neither
@@ -458,12 +495,12 @@
                pointers only, once per switcher (the fields, and the zoomed journey).
      z-index 4: above the docks (3) and the hud (2), because it is an instruction. */
   .scue {
-    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 4;
-    display: flex; flex-direction: column; align-items: center; gap: 9px;
-    font-family: var(--mono); font-size: 10px; letter-spacing: .3em; text-indent: .3em;
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 4;
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .24em; text-indent: .24em;
     color: var(--text-dim); pointer-events: none; user-select: none;
-    opacity: 0; animation: fadein 1.6s ease 3.4s forwards;   /* after the hero copy */
-    transition: opacity .6s ease;
+    opacity: 0; animation: fadein 0.9s ease 1.2s forwards;
+    transition: opacity .5s ease;
   }
   /* two borders of a square, turned 45° — a chevron with no glyph and no asset */
   .scue i {
@@ -492,13 +529,13 @@
     font-family: var(--mono);
   }
   .tl-sec  { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-  .tl-main { display: flex; align-items: center; gap: 14px; }
+  .tl-main { display: flex; align-items: center; gap: 20px; }
   .tl-label {
-    font-size: 10px; letter-spacing: .3em; text-transform: uppercase;
-    color: var(--text-dim); white-space: nowrap;
-    opacity: 0; transition: opacity .4s ease;
+    font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
+    color: var(--text-mid); white-space: nowrap; padding-right: 4px;
+    opacity: 0; transition: opacity .35s ease;
   }
-  .tl-sec.on .tl-label { opacity: .85; }
+  .tl-sec.on .tl-label { opacity: .95; }
   .tl-tick, .tl-sub {
     appearance: none; background: none; border: 0; padding: 5px 0; cursor: pointer;
     display: block; transform-origin: right center;
@@ -518,37 +555,39 @@
   .tl-sec.on .tl-subs { opacity: 1; pointer-events: auto; }
   .tl-sub.on { opacity: 1; transform: scaleX(1.5); }
   .tl-sub.on::before { background: var(--accent); }
-  @media (max-width: 760px) { .tl { display: none; } }
+  @media (max-width: 1024px) { .tl { display: none; } }
 
   .physics-panel {
     position: fixed; left: clamp(20px, 4vw, 44px); bottom: 20px; z-index: 2;
     pointer-events: none; user-select: none;
-    opacity: 0; animation: fadein 1.6s ease 2.8s forwards;
-    transition: opacity .5s ease;
+    opacity: 0; animation: fadein 0.9s ease 0.8s forwards;
+    transition: opacity .45s ease;
   }
-  /* the panel is ~420px wide from the left edge — the centred dock reaches into it on any
-     viewport under ~1300px. In the fields section the card's own .fc-eq is the equation
-     on screen, so the hero's caption steps aside (same idiom as .hero-copy.inactive). */
   .physics-panel.inactive { opacity: 0 !important; }
   .eq {
     font-family: Georgia, 'Times New Roman', serif; font-style: italic;
-    color: var(--text-dim); font-size: 13px; line-height: 1.75; margin-bottom: 7px;
+    color: var(--text-dim); font-size: 13px; line-height: 1.7; margin-bottom: 5px;
   }
   .eq .v-term { color: var(--accent); }
-  .eq2 { font-size: 12px; }
+  .eq2 { font-size: 12.5px; }
   .pes-cap {
-    font-family: var(--mono); font-size: 10px; color: var(--text-dim);
-    letter-spacing: .06em; opacity: .7;
+    font-family: var(--mono); font-size: 11px; color: var(--text-dim);
+    letter-spacing: .04em;
   }
-  @media (max-width: 760px) { .physics-panel { display: none; } }
+  @media (max-width: 1024px) { .physics-panel { display: none; } }
 
   .hud {
-    position: fixed; right: clamp(20px, 4vw, 44px); bottom: 20px; z-index: 2;
-    font-family: var(--mono); font-size: 11px; letter-spacing: .12em;
+    position: fixed; right: clamp(20px, 4vw, 44px); bottom: 20px; z-index: 3;
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em;
     color: var(--text-dim); display: flex; align-items: center; gap: 10px;
+    padding: 6px 12px; border-radius: 6px;
+    background: rgba(6, 10, 18, 0.8); border: 1px solid var(--panel-border);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    transition: opacity .35s ease;
   }
-  .hud input[type=range] { width: 110px; accent-color: var(--accent); }
-  .hud .val { color: var(--text); min-width: 3ch; }
+  .hud.inactive { opacity: 0; pointer-events: none; }
+  .hud input[type=range] { width: 100px; accent-color: var(--accent); }
+  .hud .val { color: var(--text); min-width: 3.2ch; }
 
   .fallback-note {
     position: fixed; inset: 0; display: flex; flex-direction: column;
@@ -566,62 +605,63 @@
              and the nav's link row is replaced by the menu button + its full-screen sheet.
        ≤430  small phone — the docks compress so four boxes still fit on one line.
      The .tl and .physics-panel display:none rules stay next to their own components. */
-  @media (max-width: 760px) {
-    /* the intro line is authored nowrap for the desktop composition; on a phone that is
-       simply wider than the screen, so it becomes a normal three-line block */
-    .hero-copy { left: 16px; right: 16px; transform: none; white-space: normal; padding: 20px 18px; }
-    .tagline { max-width: none; }
-    .hint { margin-top: 18px; line-height: 1.6; }
-    .field-card {
-      left: 16px; right: 16px; max-width: none; bottom: 12vh;
-      padding: 16px 18px;
-      background: radial-gradient(ellipse 130% 130% at 50% 50%, rgba(0,0,4,0.86) 46%, rgba(0,0,4,0) 84%);
-    }
-    /* the equations are the one thing that must not shrink to fit: let them wrap instead */
-    .fc-eq { font-size: 16px; line-height: 1.6; margin-bottom: 13px; }
-    .fc-title { margin: 10px 0 11px; }
-    .fc-body { font-size: 14px; }
-    .fc-works { margin-top: 10px; }
-    .jn-card { left: 16px; right: 16px; max-width: none; bottom: 12vh; }
-    .jn-crest { height: 28px; margin-bottom: 11px; }
-    .jr-node, .mc-node { font-size: 9px; letter-spacing: .14em; }
-    .jr-sat { padding: 7px 10px; }
-    .sat-crest { height: 18px; }
-    .jr-sat b { font-size: 8px; }
-    .jr-sat i { font-size: 7.5px; }
-    .wr { left: 16px; right: 16px; width: auto; padding: 18px 20px; }
-    .outro { padding: 30px 22px; }
-    .outro img { height: 56px; margin-bottom: 24px; }
-    .outro-links { gap: 18px 24px; margin-top: 32px; }
-    /* thumbs, not cursors: the dock is the only thing you tap down here */
-    .dock button { min-height: 44px; padding: 11px 14px; }
-    /* both of these land ON the dock at this width, and both are captions for the
-       physics-panel that is already hidden here — so the pair goes with it */
-    .dock-cap { display: none; }
+  @media (max-width: 1024px) {
+    .jn-card { left: 50%; right: auto; transform: translateX(-50%) translateY(14px); width: min(520px, calc(100vw - 48px)); max-width: none; bottom: max(12vh, 100px); }
+    .jn-card.active { transform: translateX(-50%) translateY(0); }
+    .wr { width: min(680px, calc(100vw - 48px)); }
     .hud { display: none; }
-    /* five links do not fit next to the wordmark on a phone — the sheet carries all six */
+  }
+  @media (max-width: 760px) {
+    .hero-copy { left: 16px; right: 16px; top: auto; bottom: 72px; transform: none; max-width: none; padding: 18px 18px; }
+    .tagline { max-width: none; }
+    .hint { margin-top: 12px; line-height: 1.5; font-size: 11.5px; }
+    .field-card {
+      left: 16px; right: 16px; max-width: none; bottom: 11vh;
+      padding: 16px 18px;
+      background: var(--panel-bg);
+    }
+    .fc-eq { font-size: 16px; line-height: 1.55; margin-bottom: 11px; }
+    .fc-title { margin: 8px 0 10px; }
+    .fc-body { font-size: 14px; line-height: 1.55; }
+    .fc-works { margin-top: 10px; }
+    .jn-card { left: 16px; right: 16px; transform: translateY(14px); width: auto; max-width: none; bottom: 11vh; }
+    .jn-card.active { transform: translateY(0); }
+    .jn-crest { height: 28px; margin-bottom: 10px; }
+    .jr-node, .mc-node { font-size: 10.5px; letter-spacing: .12em; }
+    .jr-sat { padding: 7px 10px; }
+    .sat-crest { height: 20px; }
+    .jr-sat b { font-size: 9.5px; }
+    .jr-sat i { font-size: 9px; }
+    .wr { left: 16px; right: 16px; width: auto; max-height: 78vh; overflow-y: auto; padding: 18px 18px; transform: translateY(-50%) translateY(14px); }
+    .wr.active { transform: translateY(-50%); pointer-events: auto; }
+    .outro { padding: 26px 20px; }
+    .outro img { height: 54px; margin-bottom: 20px; }
+    .outro-links { gap: 16px 22px; margin-top: 24px; }
+    .dock button { min-height: 44px; padding: 10px 13px; }
+    .dock-cap { display: none; }
     .nav nav { display: none; }
+    .nav-cv-mobile { display: inline-block; }
     .menu-btn { display: block; }
     .menu { display: flex; }
   }
   @media (max-width: 430px) {
-    .dock { gap: 6px; bottom: 20px; }
-    .dock button { padding: 8px 10px; min-height: 40px; letter-spacing: .1em; }
-    /* the card is a bottom SHEET here: the actor on stage owns the upper half, so the card
-       is capped at a third of the screen and the prose — the one part every card can lose
-       and still say what it is — steps out. Title, equation, facts and works stay. */
-    .field-card { bottom: 14vh; max-height: 34vh; overflow: hidden; }
-    .field-card .fc-body { display: none; }
-    /* …except the journey's overview card, whose body IS its whole content */
-    #journey-card .fc-body { display: block; }
-    /* the same rule for the companion cards: at this width the whole ORBIT is barely wider
-       than one card, so two full ones spend half the cycle on top of each other. The crest is
-       is a wordmark and the name under it costs nothing, but the date line is what makes the
-       card 149px wide — so down here the date steps out and the card is crest + name. */
-    .jr-sat i { display: none; }   /* two date lines don't fit a 66px orbit — placeSats dodges the cards, the ⟳ rows carry the dates */
+    .dock { gap: 4px; bottom: 16px; padding: 5px; }
+    .dock button { padding: 8px 9px; min-height: 40px; letter-spacing: .08em; font-size: 10.5px; }
+    .field-card { bottom: 86px; max-height: 44vh; overflow-y: auto; }
+    .field-card.active { pointer-events: auto; }
+    .jr-sat i { display: none; }
     .jn-sat { display: block; }
     .nav { padding: 0 16px; }
     .nav .mark { letter-spacing: .2em; gap: 9px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    .hero-copy, .scue, .physics-panel { opacity: 1; }
   }
 </style>
 </head>
@@ -639,9 +679,12 @@
     <a href="#contact" data-k="5">CONTACT</a>
     <a class="nav-cv" href="image/file/Bin_s_Resume.pdf">CV</a>
   </nav>
-  <button class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="menu">
-    <span></span><span></span>
-  </button>
+  <div class="nav-actions">
+    <a class="nav-cv-mobile" href="image/file/Bin_s_Resume.pdf">CV</a>
+    <button class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span>
+    </button>
+  </div>
 </header>
 
 <!-- the phone menu. Its rows are built from SECTIONS, so it speaks the timeline's labels
@@ -652,7 +695,14 @@
   <div class="hero-copy">
     <p class="id-line">PhD Researcher &nbsp;·&nbsp; Texas Materials Institute &nbsp;·&nbsp; UT Austin</p>
     <p class="tagline">Commanding matter with fields — and building machines that learn to do it.</p>
-    <p class="hint">each bead digs a well in V(x, y) · your cursor is an optical trap · click to melt — it anneals back</p>
+    <div class="hero-ctas">
+      <button class="hero-btn hero-btn-primary" id="hero-cta-research" type="button">EXPLORE RESEARCH ↓</button>
+      <a class="hero-btn hero-btn-cv" href="image/file/Bin_s_Resume.pdf">DOWNLOAD CV ↗</a>
+    </div>
+    <p class="hint">
+      <span class="hint-desktop">your cursor is an optical trap · click to melt — it anneals back</span>
+      <span class="hint-touch">tap to melt — it anneals back</span>
+    </p>
   </div>
 </section>
 
@@ -833,11 +883,15 @@
     <img src="image/logo-bin-mono.png" alt="">
     <p class="outro-name">BIN LIAN</p>
     <p class="outro-line">Commanding matter with fields.</p>
+    <div class="outro-email">
+      <span>lianbin522957@gmail.com</span>
+      <button class="copy-btn" id="copy-email" type="button">COPY</button>
+    </div>
     <p class="outro-links">
       <a href="mailto:lianbin522957@gmail.com">EMAIL</a>
-      <a href="https://github.com/CallSymmetryEcho">GITHUB</a>
-      <a href="https://www.linkedin.com/in/jakie-2843041bb">LINKEDIN</a>
-      <a href="https://blog.bin-lian.com">BLOG</a>
+      <a href="https://github.com/CallSymmetryEcho" target="_blank" rel="noopener">GITHUB</a>
+      <a href="https://www.linkedin.com/in/jakie-2843041bb" target="_blank" rel="noopener">LINKEDIN</a>
+      <a href="https://callsymmetryecho.github.io" target="_blank" rel="noopener">BLOG</a>
       <a href="image/file/Bin_s_Resume.pdf">CV</a>
     </p>
   </div>
@@ -857,17 +911,17 @@
 </div>
 
 <div class="hud">
-  <label for="kt">kT</label>
-  <input type="range" id="kt" min="0" max="8" step="0.1" value="1.2">
-  <span class="val" id="ktv">1.2</span>
+  <label for="kt">THERMAL kT</label>
+  <input type="range" id="kt" min="0" max="8" step="0.05" value="0.45">
+  <span class="val" id="ktv">0.45</span>
 </div>
 
 <script type="importmap">
 { "imports": {
   "three": "./js/vendor/three.module.js",
-  "scene3d": "./js/scene3d.js?v=20260821a",
-  "physics": "./js/physics.js?v=20260821a",
-  "formations": "./js/formations.js?v=20260821a"
+  "scene3d": "./js/scene3d.js?v=20261207a",
+  "physics": "./js/physics.js?v=20261207a",
+  "formations": "./js/formations.js?v=20261207a"
 } }
 </script>
 <script type="module">
@@ -900,7 +954,7 @@ try {
   ]);
   const hero = scene3d.createHero(document.getElementById('c3d'));
   const kt = document.getElementById('kt'), ktv = document.getElementById('ktv');
-  kt.addEventListener('input', () => { PHY.setKT(+kt.value); ktv.textContent = (+kt.value).toFixed(1); });
+  kt.addEventListener('input', () => { PHY.setKT(+kt.value); ktv.textContent = (+kt.value).toFixed(2); });
 
   // ---------------------------------------------------------------- navigation
   // Two axes. VERTICAL scroll picks the major section (vSec); HORIZONTAL input picks
@@ -932,32 +986,25 @@ try {
   const SECTIONS = [
     { label: '00 — HOME',          subs: [],      at: 0 },
     { label: '01 — FIELD CONTROL', subs: cards,   at: 1 },
-    { label: '02 — MACHINES',      subs: mCards,  at: 3.85, subsAt: [3.85, 4.4, 5.0, 5.5] },
-    { label: '03 — JOURNEY',       subs: jnCards, at: 6.9, subAt: 7.7 },
-    { label: '04 — WRITING',       subs: [],      at: 8.5 },
-    { label: '05 — CONTACT',       subs: [],      at: 9.5 },
+    { label: '02 — MACHINES',      subs: mCards,  at: 3.05, subsAt: [3.05, 3.55, 4.15, 4.65] },
+    { label: '03 — JOURNEY',       subs: jnCards, at: 5.9,  subAt: 7.0 },
+    { label: '04 — WRITING',       subs: [],      at: 7.8 },
+    { label: '05 — CONTACT',       subs: [],      at: 8.8 },
   ];
   const LAST = SECTIONS.length - 1;
-  // The whole scroll story, in eleven numbers [·H]. Everything else is derived:
-  //   hero [0,1) · fields [1,2) · machines [2,5.9) · journey [5.9,8.1)
-  //   writing [8.1,9.2) · contact [9.2,9.5]
-  //   inside machines: morph [2,3.8] · band [3.8,4.4] · arm [4.4,5] · algo [5,5.5] · exit [5.5,5.9]
-  //   inside journey:  overview [5.9,6.9] -> t4 0…0.45 · zoom [6.9,7.5] -> t4 0.45…1 · hold [7.5,8.1)
-  //   inside writing:  nothing scrubs. t4 is still pinned at 1 by jourAt()'s hold and t5 is
-  //                    still 0 (finAt starts at C0), so the stage is exactly what the journey
-  //                    left — released beads, dim, and the starfield. Reversible for free.
-  const M0 = 2, MORPH = 1.8, BAND = 0.6, ARM = 0.6, ALGO = 0.5, EXIT = 0.4;
+  const M0 = 2, MORPH = 1.1, BAND = 0.6, ARM = 0.6, ALGO = 0.5, EXIT = 0.4;
   const JOVER = 1.0, JZOOM = 0.6, JOUR = 2.2, WRITE = 1.1, CFIN = 0.3;
-  const B0 = M0 + MORPH;      // 3.8 — the hand comes up and the board docks onto the wrist
-  const A0 = B0 + BAND;       // 4.4 — the arm arrives and the signal lines draw
-  const G0 = A0 + ARM;        // 5.0 — pull back off the hardware: the algorithm layer
-  const X0 = G0 + ALGO;       // 5.5 — the machine story is told; the exit hands the sheet back
-  const J0 = X0 + EXIT;       // 5.9 — the stars
-  const W0 = J0 + JOUR;       // 8.1 — the writing chapter
-  const C0 = W0 + WRITE;      // 9.2 — the outro (9.5 = the last pixel of the document)
+  const B0 = M0 + MORPH;      // 3.1 — the hand comes up and the board docks onto the wrist
+  const A0 = B0 + BAND;       // 3.7 — the arm arrives and the signal lines draw
+  const G0 = A0 + ARM;        // 4.3 — pull back off the hardware: the algorithm layer
+  const X0 = G0 + ALGO;       // 4.8 — the machine story is told; the exit hands the sheet back
+  const J0 = X0 + EXIT;       // 5.2 — the stars
+  const W0 = J0 + JOUR;       // 7.4 — the writing chapter
+  const C0 = W0 + WRITE;      // 8.5 — the outro (8.8 = the last pixel of the document)
   const journeyCard = document.getElementById('journey-card');
   const writingBlock = document.getElementById('writing-block');
   const contactBlock = document.getElementById('contact-block');
+  const hud = document.querySelector('.hud');
   const jrNodes = [...document.querySelectorAll('.jr-node:not(.jr-sat)')];
   const satNodes = [...document.querySelectorAll('.jr-sat')];
   const c01 = v => (v > 0 ? (v < 1 ? v : 1) : 0);
@@ -1045,6 +1092,7 @@ try {
     return j <= 0 ? 0 : j < JOVER ? 0.45 * j / JOVER
       : j < JOVER + JZOOM ? 0.45 + 0.55 * (j - JOVER) / JZOOM : 1;
   };
+  const writeAt = () => c01((s - (W0 - 0.15) * innerHeight) / (0.35 * innerHeight));
   const finAt = () => c01((s - C0 * innerHeight) / (CFIN * innerHeight));
   const mAt = () => (qMorph !== null ? qMorph : morphAt());   // the live tMorph, QA pin included
   const jAt = () => (qJour !== null ? qJour : jourAt());
@@ -1086,7 +1134,7 @@ try {
       // The wall it stops at is the STOP CARD, not the frame: that card is on top of it and
       // owns its corner (the right half on a desktop, the bottom third as a phone sheet), and
       // a companion card sliding under it is a card cut in half.
-      const box = jnCards[0].getBoundingClientRect(), solo = innerWidth <= SOLO_W;
+      const box = jnCards[0].getBoundingClientRect(), solo = innerWidth <= 1024;
       const h = el.offsetWidth / 2 + 8;
       const yc = Math.min((solo ? box.top : innerHeight) - el.offsetHeight - 8,
                           y + 0.038 * innerHeight);
@@ -1136,9 +1184,9 @@ try {
       mcNodes[k].classList.toggle('active', live[k] && !!p);
       if (!p) return;
       const [x, y] = hero.projectWorld(p[0], p[1], p[2]);
-      // phone: centred ABOVE its actor, which owns the whole upper half. Desktop: below-right,
-      // out of the way of the machine's own lines.
-      mcNodes[k].style.transform = `translate(${(x + dx).toFixed(1)}px, ${(y + dy).toFixed(1)}px)`
+      const maxX = solo ? innerWidth - 16 : innerWidth - 250 - mcNodes[k].offsetWidth;
+      const lx = solo ? x : Math.max(16, Math.min(maxX, x + dx));
+      mcNodes[k].style.transform = `translate(${lx.toFixed(1)}px, ${(y + dy).toFixed(1)}px)`
         + (solo ? ' translateX(-50%)' : '');
     });
   }
@@ -1153,17 +1201,15 @@ try {
     const t2 = qArm !== null ? qArm : armAt();
     const tg = qAlgo !== null ? qAlgo : algoAt();
     hero.setJourney(tj);
+    hero.setWriting(qaSec !== null ? (qaSec >= WSEC ? 1 : 0) : writeAt());
     hero.setFinale(qFin !== null ? qFin : finAt());
     hero.setExit(tx);
     hero.setAlgo(tg);
     hero.setMorph(tm);
     hero.setBand(tb);
     hero.setArm(t2);
-    // one card per beat, one card at a time: the LATEST beat that has come up owns the corner,
-    // so the chain reads BOARD -> SENSE -> ACT -> LEARN with no crossfade pile-up. The board
-    // card bows out as soon as the hand starts arriving (tb > 0.1) — it is the same object.
-    const live = tx < 0.2;
-    const shown = [tm > 0.75 && tb <= 0.1, tb > 0.7, t2 > 0.6, tg > 0.3];
+    const live = tx < 0.35;
+    const shown = [tm > 0.35 && tb <= 0.2, tb > 0.35, t2 > 0.35, tg > 0.15];
     const top = live ? shown.lastIndexOf(true) : -1;
     mCards.forEach((c, k) => c.classList.toggle('active', k === top));
     // …and the sub-ticks follow the SCROLL, not the card: which beat you are standing in
@@ -1195,6 +1241,7 @@ try {
     contactBlock.classList.toggle('active', vSec === CSEC);
     heroCopy.classList.toggle('inactive', vSec !== 0);
     pes.classList.toggle('inactive', vSec !== 0);
+    hud.classList.toggle('inactive', vSec !== 0 && vSec !== FSEC);
     fdock.classList.toggle('on', vSec === FSEC);
     pdock.classList.toggle('on', vSec === JSEC && zoomed);
     dockBtns.forEach((b, k) => b.classList.toggle('on', k === fieldIdx));
@@ -1312,16 +1359,19 @@ try {
 
   // scroll is read here, not in a scroll listener: the lerp is what gives the section
   // switch its hysteresis, so a flick past a boundary does not fire two retargets.
-  (function tick() {
+  let lastTick = performance.now();
+  (function tick(now) {
     requestAnimationFrame(tick);
-    // the cue has done its job the moment the page moves — and it never comes back, which is
-    // what nulling the reference says (no storage, no second flag).
+    const dt = Math.min(0.1, Math.max(0.001, (now - lastTick) / 1000));
+    lastTick = now;
     if (scue && scrollY > 0.3 * innerHeight) { scue.classList.add('gone'); scue = null; }
     if (qaSec !== null) return;
-    s += (scrollY - s) * 0.08;
+    const alpha = 1 - Math.exp(-14 * dt);
+    s += (scrollY - s) * alpha;
+    if (Math.abs(scrollY - s) < 0.5) s = scrollY;
     setSection(secAt());
     scrub();                      // after setSection: the field re-forms on the frame tMorph hits 0
-  })();
+  })(performance.now());
 
   fdock.addEventListener('click', e => {
     const b = e.target.closest('button');
@@ -1404,6 +1454,17 @@ try {
   menu.addEventListener('click', navGo);
   menuBtn.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
   document.querySelector('.nav .mark').addEventListener('click', e => { e.preventDefault(); setMenu(false); goSec(0); });
+  document.getElementById('hero-cta-research').addEventListener('click', () => goSec(FSEC));
+  const copyBtn = document.getElementById('copy-email');
+  copyBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText('lianbin522957@gmail.com');
+      copyBtn.textContent = 'COPIED ✓';
+      setTimeout(() => { copyBtn.textContent = 'COPY'; }, 2000);
+    } catch (_) {
+      location.href = 'mailto:lianbin522957@gmail.com';
+    }
+  });
 
   // formations are generated against a viewport, so they must be re-generated for the new
   // one. 260 ms > scene3d's own 200 ms resize debounce, so PHY.resize() has already run.
