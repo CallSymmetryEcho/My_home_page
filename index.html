@@ -1195,30 +1195,28 @@ try {
       // owns its corner (the right half on a desktop, the bottom third as a phone sheet), and
       // a companion card sliding under it is a card cut in half.
       const box = jnCards[0].getBoundingClientRect(), solo = innerWidth <= 1024;
-      const h = el.offsetWidth / 2 + 8;
-      const yc = Math.min((solo ? box.top : innerHeight) - el.offsetHeight - 8,
-                          y + 0.038 * innerHeight);
-      // …and on a desktop only where the two actually meet: the orbit swings above the card
-      // as well as beside it, and a wall the card never touches is a wall that should not stop it.
+      const h = el.offsetWidth / 2 + 10;
+      const floor = (solo ? box.top : innerHeight) - el.offsetHeight - 12;
+      const yc = Math.max(72, Math.min(floor, y + 0.038 * innerHeight));
       const right = (solo || yc + el.offsetHeight < box.top || yc > box.bottom
                      ? innerWidth : box.left) - h;
-      const floor = (solo ? box.top : innerHeight) - el.offsetHeight - 8;
       sp[k] = { el, h, floor, yc, xc: Math.max(h, Math.min(right, x)) };
     });
     if (!on) return;
-    // opposite phases still stack when the stars align VERTICALLY — the one moment their
-    // x-gap closes is also the moment their y-gap peaks, so the dodge is vertical: upper
-    // card up, lower card down, walls handing their share to the other side. The up/down
-    // order can only swap while the stars are far apart horizontally (no overlap there),
-    // so the displacement is continuous in phase — the pass reads as a dodge, never a pop.
     const [a, b] = sp;
     if (Math.abs(a.xc - b.xc) < a.h + b.h) {
       const top = a.yc <= b.yc ? a : b, bot = top === a ? b : a;
-      const need = top.yc + top.el.offsetHeight + 8 - bot.yc;
+      const need = top.yc + top.el.offsetHeight + 10 - bot.yc;
       if (need > 0) {
-        const down = Math.min(bot.floor - bot.yc, need / 2);
-        bot.yc += Math.max(0, down);
-        top.yc = Math.max(70, top.yc - (need - Math.max(0, down)));
+        const down = Math.min(Math.max(0, bot.floor - bot.yc), need / 2);
+        bot.yc = Math.min(bot.floor, bot.yc + down);
+        top.yc = Math.max(72, top.yc - (need - down));
+        if (top.yc + top.el.offsetHeight + 8 > bot.yc) {
+          // If vertical space is tight above a bottom-sheet card, separate horizontally
+          const shift = (a.h + b.h - Math.abs(a.xc - b.xc)) / 2 + 6;
+          if (a.xc <= b.xc) { a.xc = Math.max(a.h, a.xc - shift); b.xc = Math.min(innerWidth - b.h, b.xc + shift); }
+          else { b.xc = Math.max(b.h, b.xc - shift); a.xc = Math.min(innerWidth - a.h, a.xc + shift); }
+        }
       }
     }
     for (const p of sp) p.el.style.transform =
@@ -1239,14 +1237,32 @@ try {
     // bead gas lies. The arm's anchor is its BASE (that is where the wire lands) and the
     // machine is ~0.1H tall down here, so its label has that much further to climb.
     const dx = solo ? 0 : 0.020 * innerHeight, dys = solo ? [-0.15, -0.055] : [0.032, 0.032];
+    const activeCard = mCards.find(c => parseFloat(c.style.opacity || '0') > 0.25);
+    const cBox = activeCard ? activeCard.getBoundingClientRect() : null;
+    const rightGutter = innerWidth > 1024 ? 236 : 16;
     [a.arm, a.nano].forEach((p, k) => {
       const dy = dys[k] * innerHeight;
-      mcNodes[k].classList.toggle('active', live[k] && !!p);
-      if (!p) return;
+      const el = mcNodes[k];
+      const show = live[k] && !!p;
+      if (!show) { el.classList.remove('active'); return; }
       const [x, y] = hero.projectWorld(p[0], p[1], p[2]);
-      const maxX = solo ? innerWidth - 16 : innerWidth - 250 - mcNodes[k].offsetWidth;
-      const lx = solo ? x : Math.max(16, Math.min(maxX, x + dx));
-      mcNodes[k].style.transform = `translate(${lx.toFixed(1)}px, ${(y + dy).toFixed(1)}px)`
+      const ew = el.offsetWidth || 180, eh = el.offsetHeight || 28;
+      let lx = solo ? x : Math.max(16, Math.min(innerWidth - rightGutter - ew, x + dx));
+      let ly = Math.max(72, Math.min(innerHeight - eh - 14, y + dy));
+      // Never overlap the active Machines card: push right or lift above the card cleanly
+      if (cBox && !solo) {
+        const overlapsX = lx < cBox.right + 12 && lx + ew > cBox.left - 12;
+        const overlapsY = ly < cBox.bottom + 8 && ly + eh > cBox.top - 8;
+        if (overlapsX && overlapsY) {
+          if (cBox.right + 16 + ew <= innerWidth - rightGutter) {
+            lx = cBox.right + 16;
+          } else {
+            ly = Math.max(72, cBox.top - eh - 12 - k * (eh + 8));
+          }
+        }
+      }
+      el.classList.add('active');
+      el.style.transform = `translate(${lx.toFixed(1)}px, ${ly.toFixed(1)}px)`
         + (solo ? ' translateX(-50%)' : '');
     });
   }
@@ -1619,11 +1635,21 @@ try {
     }, { passive: true });
   }
 
-  // formations are generated against a viewport, so they must be re-generated for the new
-  // one. 260 ms > scene3d's own 200 ms resize debounce, so PHY.resize() has already run.
-  let rt = 0;
+  // Preserve normalized scroll depth (u = s / H) when the window height changes so shrinking
+  // or expanding the browser window never teleports the user out of Machines or Journey.
+  let rt = 0, lastH = innerHeight;
   addEventListener('resize', () => {
     if (innerWidth > 760) setMenu(false);
+    if (qaSec === null && innerHeight !== lastH && lastH > 0) {
+      const u = s / lastH;
+      lastH = innerHeight;
+      const targetY = Math.round(u * lastH);
+      scrollTo(0, targetY);
+      s = scrollY;
+    } else {
+      lastH = innerHeight;
+    }
+    setSection(secAt());
     scrub();
     clearTimeout(rt);
     rt = setTimeout(() => { if (vSec === FSEC) PHY.retarget(ptsFor()); scrub(); }, 260);
