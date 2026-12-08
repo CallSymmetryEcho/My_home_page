@@ -1681,7 +1681,9 @@ export function createHero(canvas, opts = {}) {
       ringPhase += (0.45 + 1.3 * finHover) * dt;
       ringDot.position.set(Math.cos(ringPhase), RING_RY * Math.sin(ringPhase), 0);
       if (!reduced) {
-        const tx = RING_TILT - ndc.y * 0.28, ty = ndc.x * 0.34;
+        const coarse = matchMedia('(pointer: coarse)').matches;
+        const tx = coarse ? RING_TILT + 0.12 * Math.sin(ringPhase * 0.5) : RING_TILT - ndc.y * 0.28;
+        const ty = coarse ? 0.16 * Math.cos(ringPhase * 0.4) : ndc.x * 0.34;
         const kr = 1 - Math.exp(-5 * dt);
         ringGrp.rotation.x += (tx - ringGrp.rotation.x) * kr;
         ringGrp.rotation.y += (ty - ringGrp.rotation.y) * kr;
