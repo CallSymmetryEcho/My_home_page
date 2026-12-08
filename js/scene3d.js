@@ -245,8 +245,8 @@ export function createHero(canvas, opts = {}) {
         p[k * 3 + 2] = rowZ + h * SINP;
 
         const d = -h / relief;                       // 0 flat · 1 letter well · up to cl in the trap
-        const b = 0.17 * fade[k] * (1 + 0.75 * d);   // deep-black topography with cobalt wells
-        const t = 0.72 * (d < 1 ? d : 1);
+        const b = 0.12 * fade[k] * (1 + 1.05 * d);   // velvet-black far field, luminous cobalt wells
+        const t = 0.85 * (d < 1 ? d : 1);
         col[k * 3] = b * (1 + (ICE.r - 1) * t);
         col[k * 3 + 1] = b * (1 + (ICE.g - 1) * t);
         col[k * 3 + 2] = b * (1 + (ICE.b - 1) * t);
@@ -1484,7 +1484,7 @@ export function createHero(canvas, opts = {}) {
   // the canvas `antialias` flag does nothing once we render into composer targets, and
   // 1px additive lines crawl badly without MSAA — so ask the targets for it directly
   composer.renderTarget1.samples = composer.renderTarget2.samples = Q.msaa;
-  const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.22 * Q.bloomK, 0.25, 0.86);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.26 * Q.bloomK, 0.28, 0.84);
   // …and the constructor's resolution is DEAD: addPass and composer.setSize both call
   // pass.setSize(effectiveW, effectiveH), which overwrites it. Scaling the numbers on the way
   // in is therefore the only bloom-resolution knob that survives a resize. Half-res costs the

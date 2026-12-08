@@ -9,26 +9,44 @@
 <meta property="og:description" content="Nanoscale field control, self-built robotics &amp; electronics, and learned control policies.">
 <meta property="og:type" content="website">
 <meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="image/logo-bin.png">
 <style>
   :root {
     --bg: #000000;
     --text: #ffffff;
     --text-mid: #d6dbe6;
-    --text-dim: #8c94a6;
-    --accent: #5e7cff;          /* luminous electric cobalt for equations, links & lines */
+    --text-dim: #8b93a7;
+    --accent: #6886ff;          /* luminous electric cobalt for equations, links & lines */
     --accent-vivid: #2c45ff;    /* exact electric ultramarine accent */
     --accent-warm: #ffffff;     /* crisp white CV chip; fills ultramarine on hover */
-    --hair: rgba(255, 255, 255, 0.12);
-    --panel-bg: rgba(4, 6, 14, 0.36);
-    --panel-border: rgba(255, 255, 255, 0.10);
-    --panel-glow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --hair: rgba(210, 224, 255, 0.12);
+    --panel-bg: linear-gradient(165deg, rgba(16, 22, 44, 0.36) 0%, rgba(4, 6, 14, 0.24) 100%);
+    --panel-border: rgba(165, 190, 255, 0.14);
+    --panel-glow: inset 0 1px 0 rgba(215, 228, 255, 0.18), inset 0 0 0 1px rgba(44, 69, 255, 0.06);
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --display: "Space Grotesk", "Inter", -apple-system, sans-serif;
+    --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
     --tl-gutter: 216px;         /* the right column the time machine reserves for its labels */
   }
   * { margin: 0; box-sizing: border-box; }
-  [hidden] { display: none !important; }   /* beats the display rules below on fail-soft paths */
-  body { background: var(--bg); font-family: system-ui, sans-serif; }
+  [hidden] { display: none !important; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: var(--sans); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  }
+  /* subtle deep-sapphire optical aura + fine film grain for physical, non-flat depth */
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(ellipse 68% 52% at 50% 42%, rgba(32, 58, 190, 0.14) 0%, rgba(12, 22, 76, 0.05) 45%, rgba(0, 0, 0, 0) 76%);
+  }
+  body::after {
+    content: ''; position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.028;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
   canvas#c3d { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 
   /* The story is scroll HEIGHT only — every visible element is fixed, so nothing but the
@@ -73,7 +91,7 @@
     pointer-events: none; will-change: transform;
   }
   .nav .mark {
-    font-size: 13px; font-weight: 500; letter-spacing: .34em;
+    font-family: var(--display); font-size: 13.5px; font-weight: 500; letter-spacing: .28em;
     color: var(--text); text-decoration: none;
     display: flex; align-items: center; gap: 12px;
   }
@@ -178,8 +196,9 @@
     text-transform: uppercase; color: var(--text-dim); margin-bottom: 11px;
   }
   .tagline {
-    font-size: clamp(16px, 2.2vw, 22px); font-weight: 300;
-    color: var(--text); max-width: 34em; margin: 0 auto; line-height: 1.48;
+    font-family: var(--display); font-size: clamp(18px, 2.3vw, 24px); font-weight: 300;
+    letter-spacing: -0.015em;
+    color: var(--text); max-width: 34em; margin: 0 auto; line-height: 1.44;
   }
   .hint {
     font-family: var(--mono); font-size: 12px; color: var(--text-dim);
@@ -215,13 +234,15 @@
     color: var(--text-dim);
   }
   .fc-title {
-    font-size: clamp(22px, 2.2vw, 27px); font-weight: 300; color: var(--text);
-    margin: 10px 0 12px; letter-spacing: -.005em;
+    font-family: var(--display); font-size: clamp(26px, 2.5vw, 32px); font-weight: 400; color: var(--text);
+    margin: 8px 0 14px; letter-spacing: -.025em; line-height: 1.15;
   }
   /* the centrepiece: the one equation the work turns on, same voice as the hero panel */
   .fc-eq {
     font-family: Georgia, 'Times New Roman', serif; font-style: italic;
-    font-size: 19px; line-height: 1.65; color: var(--text); margin-bottom: 14px;
+    font-size: 19px; line-height: 1.65; color: var(--text);
+    padding: 12px 0; margin-bottom: 14px;
+    border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair);
   }
   .fc-eq .v-term { color: var(--accent); }
   .fc-body { font-size: 15px; line-height: 1.65; color: var(--text-mid); }
@@ -479,10 +500,10 @@
      z-index 4: above the docks (3) and the hud (2), because it is an instruction. */
   .scue {
     appearance: none; background: none; border: 0; padding: 6px 14px;
-    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 4;
-    display: flex; flex-direction: column; align-items: center; gap: 7px;
-    font-family: Georgia, 'Times New Roman', serif; font-style: italic;
-    font-size: 14px; letter-spacing: .06em;
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 4;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    font-family: var(--serif); font-style: italic;
+    font-size: 17px; letter-spacing: .04em;
     color: var(--text-mid); cursor: pointer; user-select: none;
     opacity: 0.9; will-change: opacity, transform;
     transition: color .25s ease;
@@ -562,16 +583,31 @@
 
   .hud {
     position: fixed; right: clamp(20px, 4vw, 44px); bottom: 20px; z-index: 3;
-    font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em;
-    color: var(--text-dim); display: flex; align-items: center; gap: 10px;
-    padding: 6px 12px; border-radius: 6px;
-    background: rgba(5, 9, 18, 0.34); border: 1px solid var(--panel-border);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    font-family: var(--mono); font-size: 11px; letter-spacing: .12em;
+    color: var(--text-dim); display: flex; align-items: center; gap: 12px;
+    padding: 8px 14px; border-radius: 999px;
+    background: var(--panel-bg); border: 1px solid var(--panel-border);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     box-shadow: var(--panel-glow);
     transition: opacity .35s ease;
   }
   .hud.inactive { opacity: 0; pointer-events: none; }
-  .hud input[type=range] { width: 100px; accent-color: var(--accent-vivid); }
+  .hud input[type=range] {
+    -webkit-appearance: none; appearance: none; width: 92px; height: 1px;
+    background: rgba(210, 224, 255, 0.28); outline: none; cursor: pointer;
+  }
+  .hud input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 10px; height: 10px; border-radius: 50%;
+    background: #ffffff; border: 2px solid var(--accent-vivid);
+    box-shadow: 0 0 10px rgba(44, 69, 255, 0.85); cursor: pointer;
+    transition: transform .15s ease;
+  }
+  .hud input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+  .hud input[type=range]::-moz-range-thumb {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #ffffff; border: 2px solid var(--accent-vivid);
+    box-shadow: 0 0 10px rgba(44, 69, 255, 0.85); cursor: pointer;
+  }
   .hud .val { color: var(--text); min-width: 3.2ch; }
 
   .fallback-note {
@@ -900,9 +936,9 @@
 <script type="importmap">
 { "imports": {
   "three": "./js/vendor/three.module.js",
-  "scene3d": "./js/scene3d.js?v=20261207d",
-  "physics": "./js/physics.js?v=20261207d",
-  "formations": "./js/formations.js?v=20261207d"
+  "scene3d": "./js/scene3d.js?v=20261207e",
+  "physics": "./js/physics.js?v=20261207e",
+  "formations": "./js/formations.js?v=20261207e"
 } }
 </script>
 <script type="module">
