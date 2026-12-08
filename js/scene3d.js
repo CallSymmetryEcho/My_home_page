@@ -48,10 +48,10 @@ const TIER = (() => {
 //   beadR      bead geometry radius multiplier. LITE runs 15% fatter — with no transmission
 //              the droplets read by their highlight alone, and a bigger one holds it.
 const Q = TIER === 'lite' ? {
-  tier: 'lite', beads: 480, glass: false, beadCol: 0xc8d8dc, envI: 2.3, seg: [14, 10],
+  tier: 'lite', beads: 480, glass: false, beadCol: 0xe6e3dc, envI: 2.3, seg: [14, 10],
   msaa: 0, bloomRes: 0.5, bloomK: 0.8, dpr: 1.5, stars: 550, fabStride: 3, beadR: 0.78,
 } : {
-  tier: 'high', beads: C.N, glass: false, beadCol: 0xd8e8ec, envI: 2.5, seg: [18, 12],
+  tier: 'high', beads: C.N, glass: false, beadCol: 0xeeebe4, envI: 2.5, seg: [18, 12],
   msaa: 2, bloomRes: 0.5, bloomK: 1.0, dpr: 2, stars: 1000, fabStride: 2, beadR: 0.92,
 };
 // bead geometry radius [world units]. The tier scales the GEOMETRY, not the instance
@@ -75,7 +75,7 @@ export function createHero(canvas, opts = {}) {
   }
   renderer.setPixelRatio(Math.min(Q.dpr, devicePixelRatio || 1));
   renderer.setSize(W, H, false);
-  renderer.setClearColor(0x000004, 1);
+  renderer.setClearColor(0x09090b, 1);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
   PHY.init(W, H, GW, GH, Q.beads);   // …which rewrites C.N to the tier's count
@@ -108,7 +108,7 @@ export function createHero(canvas, opts = {}) {
 
   // no ambient: deep space. The glass reads through env reflection + these two.
   const key = new THREE.DirectionalLight(0xffffff, 2.0);
-  const glint = new THREE.PointLight(0x8de9ec, 1, 1, 2);   // intensity/range scale with H
+  const glint = new THREE.PointLight(0x4b68ff, 1, 1, 2);   // ultramarine glint, intensity/range scale with H
   scene.add(key, glint);
 
   // ------------------------------------------------------------ starfield
@@ -161,8 +161,8 @@ export function createHero(canvas, opts = {}) {
   const dent = new Float32Array(GW * GH);   // per-bead dimples, in letter-well units
   const hgt = new Float32Array(GW * GH);    // current height along n̂, eased toward the target
   const fade = new Float32Array(GW * GH);   // static edge fade, rebuilt on resize
-  // a whisper of ice-cyan (#bfeeee) in the deepest wells, linear-light
-  const ICE = new THREE.Color().setRGB(0xbf / 255, 0xee / 255, 0xee / 255, THREE.SRGBColorSpace);
+  // deep ultramarine-cobalt (#4b68ff) in the deepest wells, linear-light
+  const ICE = new THREE.Color().setRGB(0x4b / 255, 0x68 / 255, 0xff / 255, THREE.SRGBColorSpace);
 
   // ------------------------------------------------------------ bead dents ("every bead has mass")
   // One k×k gaussian kernel, built on resize and splatted at each bead's nearest lattice
@@ -309,7 +309,7 @@ export function createHero(canvas, opts = {}) {
     ior: 1.45, color: Q.beadCol, envMapIntensity: Q.envI,
   });
   const tracMat = glassMat.clone();
-  tracMat.color.set(0xffd9a0);
+  tracMat.color.set(0x3b57ff);
 
   const meshMain = new THREE.InstancedMesh(beadGeo, glassMat, idxMain.length);
   const meshTrac = new THREE.InstancedMesh(beadGeo, tracMat, idxTrac.length);
@@ -1043,7 +1043,7 @@ export function createHero(canvas, opts = {}) {
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SIG_N * 3), 3));
     g.attributes.position.setUsage(THREE.DynamicDrawUsage);
     const m = new THREE.LineBasicMaterial({
-      color: 0x8de9ec, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false,
+      color: 0x4b68ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false,
     });
     const l = new THREE.Line(g, m);
     l.frustumCulled = false;
@@ -1065,7 +1065,7 @@ export function createHero(canvas, opts = {}) {
     nanoGeo.setAttribute('position', new THREE.BufferAttribute(p, 3));
   }
   const nanoMat = new THREE.PointsMaterial({
-    map: glowTex, color: 0x8de9ec, size: 1, sizeAttenuation: true,
+    map: glowTex, color: 0x4b68ff, size: 1, sizeAttenuation: true,
     transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false,
   });
   const nano = new THREE.Points(nanoGeo, nanoMat);
@@ -1360,11 +1360,11 @@ export function createHero(canvas, opts = {}) {
               + 0.32 * (e(u, sw) * e(v, dlen) + e(v, sw) * e(u, dlen))
               + 0.10 * e(Math.hypot(dx, dy), halo);                // softer halo
         if (i > 1) i = 1;
-        // ice at the faint edges, near-white in the hot middle — the site's one accent
+        // cobalt-ultramarine halo, warm bone-white hot core
         const k = (y * S + x) * 4;
-        d[k]     = 155 + (234 - 155) * i;
-        d[k + 1] = 239 + (255 - 239) * i;
-        d[k + 2] = 240 + (255 - 240) * i;
+        d[k]     = 76 + (242 - 76) * i;
+        d[k + 1] = 104 + (240 - 104) * i;
+        d[k + 2] = 255;
         d[k + 3] = Math.round(i * 255);
       }
     }

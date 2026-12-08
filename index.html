@@ -12,16 +12,17 @@
 <link rel="icon" type="image/png" href="image/logo-bin.png">
 <style>
   :root {
-    --bg: #03050a;
-    --text: #f4f7f9;
-    --text-mid: #d0dae0;
-    --text-dim: #a4b2ba;
-    --accent: #8de9ec;          /* the V-term and the slider. Nothing else. */
-    --accent-warm: #ffd9a0;     /* the board's gold pads + the amber tracers. CV button only. */
-    --hair: rgba(255,255,255,0.12);
-    --panel-bg: rgba(5, 9, 18, 0.34);
-    --panel-border: rgba(255, 255, 255, 0.08);
-    --panel-glow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --bg: #09090b;
+    --text: #f2efe8;
+    --text-mid: #d6d3cb;
+    --text-dim: #9c9a94;
+    --accent: #738bff;          /* luminous cobalt-ultramarine for equations, links & lines */
+    --accent-vivid: #2c45ff;    /* electric ultramarine (fantasythemes.net black-blue anchor) */
+    --accent-warm: #f2efe8;     /* crisp bone-white CV chip; fills ultramarine on hover */
+    --hair: rgba(242, 239, 232, 0.14);
+    --panel-bg: rgba(9, 9, 13, 0.36);
+    --panel-border: rgba(242, 239, 232, 0.11);
+    --panel-glow: inset 0 1px 0 rgba(242, 239, 232, 0.06);
     --mono: ui-monospace, "SF Mono", Menlo, monospace;
     --tl-gutter: 216px;         /* the right column the time machine reserves for its labels */
   }
@@ -61,13 +62,13 @@
     position: fixed; top: 0; left: 0; right: 0; height: 64px; z-index: 10;
     display: flex; align-items: center; justify-content: space-between;
     padding: 0 clamp(20px, 4vw, 44px);
-    background: rgba(3, 5, 10, 0.72);
+    background: rgba(9, 9, 11, 0.72);
     border-bottom: 1px solid var(--hair);
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   }
   .scroll-prog {
     position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
-    background: linear-gradient(90deg, rgba(141,233,236,0.35), var(--accent));
+    background: linear-gradient(90deg, var(--accent-vivid), var(--accent));
     transform-origin: left center; transform: scaleX(0);
     pointer-events: none; will-change: transform;
   }
@@ -88,25 +89,23 @@
   /* the underline is drawn, not toggled: scaleX from the left on both hover and .on */
   .nav nav a::after {
     content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 1px;
-    background: rgba(141,233,236,.6);
+    background: var(--accent-vivid);
     transform: scaleX(0); transform-origin: left center;
     transition: transform .25s ease;
   }
   .nav nav a:hover, .nav nav a.on { color: var(--text); }
   .nav nav a:hover::after, .nav nav a.on::after { transform: scaleX(1); }
-  /* the CV is not a section — it is the one warm thing up here, same voice as the journey
-     card's DOWNLOAD CV. Shared with the phone menu's chip, hence the two-selector rule. */
   .nav nav .nav-cv, .menu .nav-cv, .nav-cv-mobile {
     font-family: var(--mono); font-size: 12px; letter-spacing: .16em; text-decoration: none;
-    border: 1px solid rgba(255,217,160,.55); border-radius: 4px; padding: 5px 12px;
-    color: var(--accent-warm);
+    border: 1px solid rgba(242, 239, 232, 0.42); border-radius: 4px; padding: 5px 12px;
+    color: var(--text);
     transition: color .25s ease, border-color .25s ease, background-color .25s ease;
   }
   .nav-cv-mobile { display: none; }
   .nav-actions { display: flex; align-items: center; gap: 10px; }
   .nav nav .nav-cv::after { display: none; }
-  .nav nav .nav-cv:hover, .menu .nav-cv:hover {
-    background: rgba(255,217,160,.12); border-color: rgba(255,217,160,.9); color: #fff1da;
+  .nav nav .nav-cv:hover, .menu .nav-cv:hover, .nav-cv-mobile:hover {
+    background: var(--accent-vivid); border-color: var(--accent-vivid); color: #ffffff;
   }
   .nav a:focus-visible, .menu a:focus-visible, .menu button:focus-visible,
   .menu-btn:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
@@ -297,12 +296,12 @@
   }
   .field-card a.jn-cv {
     display: inline-block; margin-top: 20px; padding: 10px 20px;
-    border: 1px solid rgba(255,217,160,.6); border-radius: 4px;
+    border: 1px solid rgba(242, 239, 232, 0.45); border-radius: 4px;
     font-family: var(--mono); font-size: 12px; letter-spacing: .16em;
-    color: var(--accent-warm); text-decoration: none;
-    transition: background-color .3s ease, color .3s ease, border-color .3s ease;
+    color: var(--text); text-decoration: none;
+    transition: background-color .25s ease, color .25s ease, border-color .25s ease;
   }
-  .field-card a.jn-cv:hover { background: rgba(255,217,160,.14); border-color: rgba(255,217,160,.95); color: #fff1da; }
+  .field-card a.jn-cv:hover { background: var(--accent-vivid); border-color: var(--accent-vivid); color: #ffffff; }
 
   .jr-node, .mc-node {
     position: fixed; left: 0; top: 0; z-index: 2;
@@ -366,7 +365,7 @@
     border: 1px solid var(--hair); border-radius: 6px; padding: 15px 17px;
     transition: border-color .25s ease, background-color .25s ease;
   }
-  .wr-card:hover { border-color: rgba(141,233,236,.5); background: rgba(141,233,236,.07); }
+  .wr-card:hover { border-color: rgba(115, 139, 255, 0.55); background: rgba(44, 69, 255, 0.10); }
   .wr-t { font-size: 15px; font-weight: 400; line-height: 1.4; color: var(--text); }
   .wr-d {
     font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em;
@@ -417,12 +416,12 @@
   }
   .outro.active .outro-email button { pointer-events: auto; }
   .copy-btn {
-    appearance: none; cursor: pointer; background: rgba(141,233,236,0.12);
-    border: 1px solid rgba(141,233,236,0.4); border-radius: 4px;
+    appearance: none; cursor: pointer; background: rgba(44, 69, 255, 0.16);
+    border: 1px solid rgba(115, 139, 255, 0.48); border-radius: 4px;
     padding: 4px 10px; font-family: var(--mono); font-size: 11px; letter-spacing: .12em;
-    color: var(--accent); transition: background-color .2s ease, color .2s ease;
+    color: #dfe3ff; transition: background-color .2s ease, color .2s ease, border-color .2s ease;
   }
-  .copy-btn:hover { background: rgba(141,233,236,0.22); color: #eaffff; }
+  .copy-btn:hover { background: var(--accent-vivid); border-color: var(--accent-vivid); color: #ffffff; }
   .outro-links {
     display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
     gap: 28px; margin-top: clamp(24px, 4.5vh, 42px);
@@ -455,11 +454,11 @@
   .dock button b { display: block; font-weight: 500; opacity: .7; margin-bottom: 3px; font-size: 10.5px; }
   .dock button:hover { color: var(--text); background: rgba(255,255,255,0.05); }
   .dock button.on {
-    background: rgba(141, 233, 236, 0.14);
-    border-color: rgba(141, 233, 236, 0.7);
+    background: rgba(44, 69, 255, 0.22);
+    border-color: rgba(115, 139, 255, 0.72);
     color: var(--text);
   }
-  .dock button.on b { color: var(--accent); opacity: 1; }
+  .dock button.on b { color: #c9d0ff; opacity: 1; }
   .dock-cap {
     position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%); z-index: 3;
     font-family: var(--mono); font-size: 11px; letter-spacing: .16em;
@@ -572,7 +571,7 @@
     transition: opacity .35s ease;
   }
   .hud.inactive { opacity: 0; pointer-events: none; }
-  .hud input[type=range] { width: 100px; accent-color: var(--accent); }
+  .hud input[type=range] { width: 100px; accent-color: var(--accent-vivid); }
   .hud .val { color: var(--text); min-width: 3.2ch; }
 
   .fallback-note {
@@ -901,9 +900,9 @@
 <script type="importmap">
 { "imports": {
   "three": "./js/vendor/three.module.js",
-  "scene3d": "./js/scene3d.js?v=20261207b",
-  "physics": "./js/physics.js?v=20261207b",
-  "formations": "./js/formations.js?v=20261207b"
+  "scene3d": "./js/scene3d.js?v=20261207c",
+  "physics": "./js/physics.js?v=20261207c",
+  "formations": "./js/formations.js?v=20261207c"
 } }
 </script>
 <script type="module">
