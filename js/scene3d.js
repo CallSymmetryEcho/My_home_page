@@ -1309,8 +1309,12 @@ export function createHero(canvas, opts = {}) {
   // The outro's one flourish. It is pinned to the LOOK point and scaled with the dolly, so it
   // stays a constant halo around the (screen-centred) contact block while the camera pulls
   // away from everything else — a world-fixed ring would just shrink out of the composition.
+  const ringGrp = new THREE.Group();
   const ringMat = new THREE.LineBasicMaterial({
-    color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false,
+    color: 0xdbe4ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  const ring2Mat = new THREE.LineBasicMaterial({
+    color: 0x3b59ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false,
   });
   const ringGeo = new THREE.BufferGeometry();
   {
@@ -1322,10 +1326,22 @@ export function createHero(canvas, opts = {}) {
     ringGeo.setAttribute('position', new THREE.BufferAttribute(p, 3));
   }
   const ring = new THREE.LineLoop(ringGeo, ringMat);
-  ring.rotation.x = RING_TILT;
-  ring.frustumCulled = false;
-  ring.visible = false;
-  scene.add(ring);
+  const ring2 = new THREE.LineLoop(ringGeo, ring2Mat);
+  ring2.scale.set(0.84, 0.84, 1);
+  ring2.rotation.y = 0.55;
+  ring2.rotation.x = -0.35;
+  const ringDotMat = new THREE.SpriteMaterial({
+    map: glowTex, color: 0x6b88ff, transparent: true, opacity: 0,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  const ringDot = new THREE.Sprite(ringDotMat);
+  ringDot.scale.set(0.09, 0.09, 1);
+  ringGrp.add(ring, ring2, ringDot);
+  ringGrp.rotation.x = RING_TILT;
+  ringGrp.frustumCulled = false;
+  ringGrp.visible = false;
+  scene.add(ringGrp);
+  let finHoverT = 0, finHover = 0, ringPhase = 0;
 
   // One canvas texture for every star, satellites included — same idiom as makeBeamTex and
   // makeGlowTex, so the chapter costs zero network. A telescope's star: gaussian core, two long thin
@@ -1397,11 +1413,14 @@ export function createHero(canvas, opts = {}) {
 
   function updateJourney() {
     const t = jourT, wDim = 1 - 0.90 * ss(writeT), fin = ss(finT);
-    ringMat.opacity = 0.18 * fin;
-    ring.visible = ringMat.opacity > 0.004;
-    if (ring.visible) {
-      ring.position.set(look.x, look.y, 0);
-      ring.scale.set(RING_R * H * dolly, RING_R * H * dolly, 1);
+    ringMat.opacity = (0.20 + 0.24 * finHover) * fin;
+    ring2Mat.opacity = (0.28 + 0.42 * finHover) * fin;
+    ringDotMat.opacity = (0.75 + 0.25 * finHover) * fin;
+    ringGrp.visible = fin > 0.004;
+    if (ringGrp.visible) {
+      ringGrp.position.set(look.x, look.y, 0);
+      const rs = RING_R * H * dolly * (1 + 0.045 * finHover);
+      ringGrp.scale.set(rs, rs, 1);
     }
     if (!planets) { journeyGrp.visible = false; return; }
 
@@ -1478,6 +1497,7 @@ export function createHero(canvas, opts = {}) {
     finT = t > 0 ? (t < 1 ? t : 1) : 0;
     updateMorph();
   }
+  function setFinaleHover(on) { finHoverT = on ? 1 : 0; }
 
   // ------------------------------------------------------------ post
   const composer = new EffectComposer(renderer);   // picks up the renderer's size + DPR
@@ -1647,7 +1667,26 @@ export function createHero(canvas, opts = {}) {
         sats[i].visible = satO[i] > 0.004;
       }
     }
-    if (ring.visible) ring.rotation.z += RING_SPIN * dt;
+    if (ringGrp.visible) {
+      finHover += (finHoverT - finHover) * (1 - Math.exp(-7 * dt));
+      const fin = ss(finT);
+      ringMat.opacity = (0.20 + 0.24 * finHover) * fin;
+      ring2Mat.opacity = (0.28 + 0.42 * finHover) * fin;
+      ringDotMat.opacity = (0.75 + 0.25 * finHover) * fin;
+      const rs = RING_R * H * dolly * (1 + 0.045 * finHover);
+      ringGrp.scale.set(rs, rs, 1);
+      const spd = RING_SPIN * (1 + 3.2 * finHover);
+      ring.rotation.z += spd * dt;
+      ring2.rotation.z -= spd * 1.45 * dt;
+      ringPhase += (0.45 + 1.3 * finHover) * dt;
+      ringDot.position.set(Math.cos(ringPhase), RING_RY * Math.sin(ringPhase), 0);
+      if (!reduced) {
+        const tx = RING_TILT - ndc.y * 0.28, ty = ndc.x * 0.34;
+        const kr = 1 - Math.exp(-5 * dt);
+        ringGrp.rotation.x += (tx - ringGrp.rotation.x) * kr;
+        ringGrp.rotation.y += (ty - ringGrp.rotation.y) * kr;
+      }
+    }
     // the nano node drifts and breathes — same split as the twinkle above: updateSignal owns
     // the base (nanoO), this owns the clock, and neither writes the other's number.
     if (nano.visible) {
@@ -1716,6 +1755,7 @@ export function createHero(canvas, opts = {}) {
     setWriting,
     setPlanet,
     setFinale,
+    setFinaleHover,
     project,
     projectWorld,
     anchors,
@@ -1806,6 +1846,7 @@ export function createHero(canvas, opts = {}) {
     setWriting,
     setPlanet,
     setFinale,
+    setFinaleHover,
     project,
     projectWorld,
     anchors,
