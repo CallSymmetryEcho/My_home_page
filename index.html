@@ -12,17 +12,17 @@
 <link rel="icon" type="image/png" href="image/logo-bin.png">
 <style>
   :root {
-    --bg: #09090b;
-    --text: #f2efe8;
-    --text-mid: #d6d3cb;
-    --text-dim: #9c9a94;
-    --accent: #738bff;          /* luminous cobalt-ultramarine for equations, links & lines */
-    --accent-vivid: #2c45ff;    /* electric ultramarine (fantasythemes.net black-blue anchor) */
-    --accent-warm: #f2efe8;     /* crisp bone-white CV chip; fills ultramarine on hover */
-    --hair: rgba(242, 239, 232, 0.14);
-    --panel-bg: rgba(9, 9, 13, 0.36);
-    --panel-border: rgba(242, 239, 232, 0.11);
-    --panel-glow: inset 0 1px 0 rgba(242, 239, 232, 0.06);
+    --bg: #000000;
+    --text: #ffffff;
+    --text-mid: #d6dbe6;
+    --text-dim: #8c94a6;
+    --accent: #5e7cff;          /* luminous electric cobalt for equations, links & lines */
+    --accent-vivid: #2c45ff;    /* exact electric ultramarine accent */
+    --accent-warm: #ffffff;     /* crisp white CV chip; fills ultramarine on hover */
+    --hair: rgba(255, 255, 255, 0.12);
+    --panel-bg: rgba(4, 6, 14, 0.36);
+    --panel-border: rgba(255, 255, 255, 0.10);
+    --panel-glow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
     --mono: ui-monospace, "SF Mono", Menlo, monospace;
     --tl-gutter: 216px;         /* the right column the time machine reserves for its labels */
   }
@@ -62,7 +62,7 @@
     position: fixed; top: 0; left: 0; right: 0; height: 64px; z-index: 10;
     display: flex; align-items: center; justify-content: space-between;
     padding: 0 clamp(20px, 4vw, 44px);
-    background: rgba(9, 9, 11, 0.72);
+    background: rgba(0, 0, 0, 0.72);
     border-bottom: 1px solid var(--hair);
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   }
@@ -900,9 +900,9 @@
 <script type="importmap">
 { "imports": {
   "three": "./js/vendor/three.module.js",
-  "scene3d": "./js/scene3d.js?v=20261207c",
-  "physics": "./js/physics.js?v=20261207c",
-  "formations": "./js/formations.js?v=20261207c"
+  "scene3d": "./js/scene3d.js?v=20261207d",
+  "physics": "./js/physics.js?v=20261207d",
+  "formations": "./js/formations.js?v=20261207d"
 } }
 </script>
 <script type="module">

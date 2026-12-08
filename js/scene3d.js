@@ -75,7 +75,7 @@ export function createHero(canvas, opts = {}) {
   }
   renderer.setPixelRatio(Math.min(Q.dpr, devicePixelRatio || 1));
   renderer.setSize(W, H, false);
-  renderer.setClearColor(0x09090b, 1);
+  renderer.setClearColor(0x000000, 1);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
   PHY.init(W, H, GW, GH, Q.beads);   // …which rewrites C.N to the tier's count
@@ -151,7 +151,7 @@ export function createHero(canvas, opts = {}) {
     fabGeo.setIndex(new THREE.BufferAttribute(new Uint16Array(ix), 1));
   }
   const fabMat = new THREE.LineBasicMaterial({
-    vertexColors: true, transparent: true, opacity: 0.78, depthWrite: false,
+    vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
   });
   const fabric = new THREE.LineSegments(fabGeo, fabMat);
   fabric.frustumCulled = false;   // positions are authored, bounds are stale
@@ -245,8 +245,8 @@ export function createHero(canvas, opts = {}) {
         p[k * 3 + 2] = rowZ + h * SINP;
 
         const d = -h / relief;                       // 0 flat · 1 letter well · up to cl in the trap
-        const b = 0.14 * fade[k] * (1 + 0.55 * d);   // calm dark-space topography — no pattern glare
-        const t = 0.55 * (d < 1 ? d : 1);
+        const b = 0.17 * fade[k] * (1 + 0.75 * d);   // deep-black topography with cobalt wells
+        const t = 0.72 * (d < 1 ? d : 1);
         col[k * 3] = b * (1 + (ICE.r - 1) * t);
         col[k * 3 + 1] = b * (1 + (ICE.g - 1) * t);
         col[k * 3 + 2] = b * (1 + (ICE.b - 1) * t);
