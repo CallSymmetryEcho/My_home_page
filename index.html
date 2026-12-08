@@ -18,9 +18,10 @@
     --text-dim: #a4b2ba;
     --accent: #8de9ec;          /* the V-term and the slider. Nothing else. */
     --accent-warm: #ffd9a0;     /* the board's gold pads + the amber tracers. CV button only. */
-    --hair: rgba(255,255,255,0.13);
-    --panel-bg: rgba(7, 11, 20, 0.86);
-    --panel-border: rgba(255, 255, 255, 0.11);
+    --hair: rgba(255,255,255,0.12);
+    --panel-bg: rgba(5, 9, 18, 0.34);
+    --panel-border: rgba(255, 255, 255, 0.08);
+    --panel-glow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
     --mono: ui-monospace, "SF Mono", Menlo, monospace;
     --tl-gutter: 216px;         /* the right column the time machine reserves for its labels */
   }
@@ -167,11 +168,9 @@
     position: fixed; left: 50%; top: 68%; transform: translateX(-50%); z-index: 3;
     text-align: center; pointer-events: none; user-select: none;
     opacity: 1; will-change: opacity, transform;
-    padding: 20px 30px; max-width: min(720px, 92vw);
-    background: rgba(5, 8, 16, 0.72);
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255,255,255,0.07); border-radius: 10px;
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42);
+    padding: 20px 36px; max-width: min(740px, 92vw);
+    background: radial-gradient(ellipse 88% 82% at 50% 50%, rgba(3, 5, 10, 0.52) 0%, rgba(3, 5, 10, 0.18) 58%, rgba(3, 5, 10, 0) 86%);
+    text-shadow: 0 1px 14px rgba(0, 0, 4, 0.9);
   }
   .hero-copy.inactive { opacity: 0; pointer-events: none !important; }
   @keyframes fadein { to { opacity: 1; } }
@@ -202,9 +201,10 @@
     opacity: 0; will-change: opacity, transform;
     padding: 22px 26px;
     background: var(--panel-bg);
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(10px) saturate(1.15); -webkit-backdrop-filter: blur(10px) saturate(1.15);
     border: 1px solid var(--panel-border); border-radius: 10px;
-    box-shadow: 0 14px 42px rgba(0, 0, 0, 0.55);
+    box-shadow: var(--panel-glow), 0 10px 32px rgba(0, 0, 0, 0.28);
+    text-shadow: 0 1px 8px rgba(0, 0, 4, 0.75);
   }
   .field-card.active { opacity: 1; }
   /* pointer-events:auto may only exist behind a visible-state selector — a faded card
@@ -309,18 +309,19 @@
     font-family: var(--mono); font-size: 12px; letter-spacing: .14em;
     color: var(--text); white-space: nowrap;
     padding: 4px 10px; border-radius: 4px;
-    background: rgba(6, 10, 18, 0.78); border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(5, 9, 18, 0.34); border: 1px solid rgba(255,255,255,0.09);
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    text-shadow: 0 1px 8px rgba(0, 0, 4, 0.85);
     opacity: 0; transition: opacity .45s ease; pointer-events: none; user-select: none;
   }
   .jr-node.active, .mc-node.active { opacity: 1; }
   .mc-node .chip { display: inline-block; margin-left: 9px; vertical-align: 0; }
   .jr-sat {
     display: inline-flex; flex-direction: column; align-items: center; gap: 4px;
-    padding: 10px 14px; border: 1px solid rgba(255,255,255,.18);
-    background: rgba(7, 11, 20, 0.88); border-radius: 6px;
+    padding: 10px 14px; border: 1px solid rgba(255,255,255,.12);
+    background: rgba(5, 9, 18, 0.36); border-radius: 6px;
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    box-shadow: var(--panel-glow), 0 6px 20px rgba(0,0,0,0.28);
   }
   .jr-sat.active { opacity: 1; }
   .jr-sat::before {
@@ -349,10 +350,11 @@
     width: min(760px, calc(100vw - 260px)); user-select: none;
     opacity: 0; pointer-events: none; will-change: opacity, transform;
     padding: 26px 30px;
-    background: var(--panel-bg);
-    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    background: rgba(5, 9, 18, 0.36);
+    backdrop-filter: blur(12px) saturate(1.15); -webkit-backdrop-filter: blur(12px) saturate(1.15);
     border: 1px solid var(--panel-border); border-radius: 12px;
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+    box-shadow: var(--panel-glow), 0 12px 36px rgba(0, 0, 0, 0.3);
+    text-shadow: 0 1px 8px rgba(0, 0, 4, 0.75);
   }
   .wr.active { opacity: 1; }
   .wr-intro { font-size: 15px; line-height: 1.65; color: var(--text-mid); margin: 10px 0 20px; }
@@ -389,10 +391,11 @@
     padding: clamp(32px, 5.5vh, 56px) clamp(28px, 6vw, 72px);
     max-width: min(680px, 92vw);
     opacity: 0; pointer-events: none; will-change: opacity, transform;
-    background: var(--panel-bg);
-    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    border: 1px solid var(--panel-border); border-radius: 14px;
-    box-shadow: 0 20px 56px rgba(0, 0, 0, 0.65);
+    background: rgba(5, 9, 18, 0.28);
+    backdrop-filter: blur(10px) saturate(1.1); -webkit-backdrop-filter: blur(10px) saturate(1.1);
+    border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 14px;
+    box-shadow: var(--panel-glow), 0 12px 36px rgba(0, 0, 0, 0.28);
+    text-shadow: 0 1px 10px rgba(0, 0, 4, 0.8);
   }
   .outro.active { opacity: 1; }
   .outro img { height: 72px; width: auto; display: block; margin: 0 auto clamp(20px, 4vh, 36px); opacity: .94; }
@@ -435,10 +438,10 @@
   .dock {
     position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 3;
     display: flex; gap: 8px; padding: 6px;
-    background: rgba(6, 10, 18, 0.86);
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    background: rgba(5, 9, 18, 0.34);
+    backdrop-filter: blur(10px) saturate(1.15); -webkit-backdrop-filter: blur(10px) saturate(1.15);
     border: 1px solid var(--panel-border); border-radius: 8px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    box-shadow: var(--panel-glow), 0 8px 24px rgba(0,0,0,0.28);
     opacity: 0; pointer-events: none; will-change: opacity, transform;
   }
   .dock.on { opacity: 1; pointer-events: auto; }
@@ -461,7 +464,8 @@
     position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%); z-index: 3;
     font-family: var(--mono); font-size: 11px; letter-spacing: .16em;
     color: var(--text-dim); white-space: nowrap;
-    padding: 3px 10px; border-radius: 4px; background: rgba(5, 8, 16, 0.72);
+    padding: 3px 10px; border-radius: 4px; background: rgba(5, 9, 18, 0.26);
+    text-shadow: 0 1px 8px rgba(0, 0, 4, 0.85);
     opacity: 0; pointer-events: none; user-select: none; transition: opacity .3s ease;
   }
   #fdock.on ~ .dock-cap { opacity: .92; }
@@ -562,8 +566,9 @@
     font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em;
     color: var(--text-dim); display: flex; align-items: center; gap: 10px;
     padding: 6px 12px; border-radius: 6px;
-    background: rgba(6, 10, 18, 0.8); border: 1px solid var(--panel-border);
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    background: rgba(5, 9, 18, 0.34); border: 1px solid var(--panel-border);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: var(--panel-glow);
     transition: opacity .35s ease;
   }
   .hud.inactive { opacity: 0; pointer-events: none; }
