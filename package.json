@@ -1,0 +1,7 @@
+{
+  "name": "bin-lian-me",
+  "private": true,
+  "engines": {
+    "node": "26.x"
+  }
+}
