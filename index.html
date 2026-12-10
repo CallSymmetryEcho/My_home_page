@@ -628,6 +628,168 @@
   .fallback-note a { color: var(--accent); }
   .fallback-note .fb-err { font-size: 10px; opacity: .5; max-width: 40em; word-break: break-word; }
 
+  /* ---------------------------------------------------------------- non-WebGL2 static edition
+     When WebGL2 is unavailable or disabled, the page switches from fixed scroll-scrubbed
+     overlays to a full flowing editorial layout with CSS optical-field depth. All content
+     (research, machines, journey, writing, contact, works & blog JSON) remains accessible. */
+  .static-only { display: none; }
+  body.no-webgl {
+    overflow-x: hidden;
+    background: #000000;
+  }
+  body.no-webgl::before {
+    background:
+      radial-gradient(ellipse 72% 48% at 50% 14%, rgba(44, 69, 255, 0.20) 0%, rgba(16, 28, 96, 0.08) 44%, rgba(0, 0, 0, 0) 74%),
+      radial-gradient(ellipse 56% 42% at 82% 72%, rgba(44, 69, 255, 0.10) 0%, rgba(0, 0, 0, 0) 68%),
+      linear-gradient(rgba(104, 134, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(104, 134, 255, 0.045) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+    background-position: 0 0, 0 0, center top, center top;
+  }
+  body.no-webgl .static-only { display: block; }
+  body.no-webgl #c3d,
+  body.no-webgl .physics-panel,
+  body.no-webgl .hud,
+  body.no-webgl .dock,
+  body.no-webgl .dock-cap,
+  body.no-webgl .tl,
+  body.no-webgl .scue,
+  body.no-webgl .swipe,
+  body.no-webgl .jr-node,
+  body.no-webgl .mc-node,
+  body.no-webgl .hero-copy .hint { display: none !important; }
+
+  body.no-webgl .pane {
+    position: relative; z-index: 2;
+    height: auto !important;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 56px clamp(18px, 4vw, 44px);
+    scroll-margin-top: 76px;
+  }
+  body.no-webgl #hero {
+    min-height: calc(100dvh - 48px);
+    padding-top: 96px;
+    padding-bottom: 72px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 28px;
+  }
+  .webgl-banner {
+    display: none;
+    align-items: center; justify-content: center; gap: 12px;
+    max-width: min(720px, 100%);
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: rgba(12, 18, 42, 0.68);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(104, 134, 255, 0.28);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 28px rgba(0, 0, 0, 0.36);
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: .04em; line-height: 1.45;
+    color: var(--text-mid); text-align: left;
+  }
+  body.no-webgl .webgl-banner { display: inline-flex; }
+  body.no-webgl .webgl-banner[hidden] { display: none; }
+  .webgl-banner .wb-dot {
+    flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 10px rgba(104, 134, 255, 0.9);
+  }
+  .webgl-banner a { color: var(--accent); text-decoration: none; white-space: nowrap; margin-left: 6px; }
+  .webgl-banner a:hover { text-decoration: underline; }
+  .webgl-banner .wb-close {
+    flex: 0 0 auto; appearance: none; background: none; border: 0; padding: 2px 6px;
+    color: var(--text-dim); font-size: 16px; line-height: 1; cursor: pointer;
+    transition: color .2s ease;
+  }
+  .webgl-banner .wb-close:hover { color: var(--text); }
+
+  .static-wordmark {
+    text-align: center;
+    font-family: var(--display);
+    font-size: clamp(46px, 9.2vw, 112px);
+    font-weight: 300;
+    line-height: 1.04;
+    letter-spacing: .24em;
+    text-indent: .24em;
+    color: var(--text);
+    text-shadow: 0 0 42px rgba(44, 69, 255, 0.42), 0 0 96px rgba(44, 69, 255, 0.18);
+    margin: 8px 0 4px;
+  }
+  .static-sec-head {
+    grid-column: 1 / -1;
+    margin-bottom: 10px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--hair);
+  }
+  .static-sec-head .fc-kicker { color: var(--accent); }
+  .static-sec-sub {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em;
+    color: var(--text-dim); margin-top: 8px; line-height: 1.5;
+  }
+
+  body.no-webgl .hero-copy {
+    position: static !important; left: auto; bottom: auto; transform: none !important;
+    opacity: 1 !important; pointer-events: auto !important; user-select: auto;
+    width: min(720px, 100%); max-width: 100%;
+  }
+  body.no-webgl #fields,
+  body.no-webgl #machines,
+  body.no-webgl #journey {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+  }
+  body.no-webgl #journey-card {
+    grid-column: 1 / -1;
+    padding: 18px 24px;
+  }
+  body.no-webgl #journey-card .fc-body { margin-top: 8px; }
+  body.no-webgl .field-card,
+  body.no-webgl .jn-card {
+    position: static !important; left: auto; right: auto; bottom: auto; top: auto;
+    transform: none !important; opacity: 1 !important;
+    pointer-events: auto !important; user-select: auto;
+    width: auto !important; max-width: none !important;
+    max-height: none !important; overflow: visible !important;
+  }
+  body.no-webgl .field-card a,
+  body.no-webgl .wr-card,
+  body.no-webgl .wr-more,
+  body.no-webgl .outro-links a { pointer-events: auto !important; }
+  body.no-webgl .jn-sat { display: block; }
+  body.no-webgl .sr-c { stroke-dashoffset: 0; transition: none; }
+  body.no-webgl .sr-pid { stroke-dasharray: .022 .018; }
+
+  body.no-webgl .wr {
+    position: static !important; left: auto; top: auto; transform: none !important;
+    opacity: 1 !important; pointer-events: auto !important; user-select: auto;
+    width: 100% !important; max-height: none !important; overflow: visible !important;
+  }
+  body.no-webgl #contact {
+    padding-top: 64px;
+    padding-bottom: 96px;
+    display: flex; justify-content: center; align-items: center;
+  }
+  body.no-webgl #contact::before {
+    content: ''; position: absolute; width: min(560px, 92vw); aspect-ratio: 1;
+    border-radius: 50%; pointer-events: none;
+    border: 1px solid rgba(104, 134, 255, 0.22);
+    box-shadow: 0 0 80px rgba(44, 69, 255, 0.16), inset 0 0 60px rgba(44, 69, 255, 0.10);
+  }
+  body.no-webgl .outro {
+    position: static !important; left: auto; top: auto; transform: none !important;
+    opacity: 1 !important; pointer-events: auto !important; user-select: auto;
+  }
+  @media (max-width: 760px) {
+    body.no-webgl #hero { min-height: auto; padding-top: 84px; padding-bottom: 40px; gap: 20px; }
+    body.no-webgl .pane { padding: 36px 16px; }
+    body.no-webgl #fields,
+    body.no-webgl #machines,
+    body.no-webgl #journey { grid-template-columns: 1fr; gap: 16px; }
+    .webgl-banner { border-radius: 14px; font-size: 11px; padding: 10px 12px; }
+    .static-wordmark { font-size: clamp(38px, 12vw, 56px); letter-spacing: .16em; text-indent: .16em; }
+  }
+
   /* ---------------------------------------------------------------- small screens
      Every phone rule lives here, in three steps, so there is one place to look:
        ≤760  phone-shaped — cards become full-width bottom sheets, the timeline goes away
@@ -754,6 +916,12 @@
 <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu"></div>
 
 <section class="pane" id="hero">
+  <div class="webgl-banner" id="webgl-banner" role="status" aria-live="polite" hidden>
+    <span class="wb-dot" aria-hidden="true"></span>
+    <span class="wb-msg" id="webgl-banner-msg"></span>
+    <button class="wb-close" id="webgl-banner-close" type="button" aria-label="Dismiss notice">&times;</button>
+  </div>
+  <h1 class="static-only static-wordmark">BIN LIAN</h1>
   <div class="hero-copy">
     <p class="id-line">PhD Researcher &nbsp;·&nbsp; Texas Materials Institute &nbsp;·&nbsp; UT Austin</p>
     <p class="tagline">Commanding matter with fields — and building machines that learn to do it.</p>
@@ -772,6 +940,10 @@
      data-n + data-name feed the dock and the timeline sub-ticks; data-gen names the
      formations.js generator. Adding a field = adding a card here. Nothing else. -->
 <section class="pane" id="fields">
+  <div class="static-only static-sec-head">
+    <p class="fc-kicker">CHAPTER 01 — FIELD CONTROL</p>
+    <p class="static-sec-sub">EVERY FIELD WRITES A POTENTIAL — MATTER FOLLOWS THE GRADIENT</p>
+  </div>
   <article class="field-card" data-n="01" data-name="LIGHT" data-gen="focus" data-works="light" data-works-label="WORKS I CONTRIBUTED TO">
     <p class="fc-kicker">FIELD 01 — LIGHT</p>
     <h2 class="fc-title">Light</h2>
@@ -819,6 +991,10 @@
        LEARN (tAlgo)   …pull back off the hardware entirely: PID → learned policy
      One card per beat, same .field-card idiom, one active at a time. -->
 <section class="pane pane-tall" id="machines">
+  <div class="static-only static-sec-head">
+    <p class="fc-kicker">CHAPTER 02 — MACHINES</p>
+    <p class="static-sec-sub">BOARD · SENSE · ACT · CONTROL</p>
+  </div>
   <article class="field-card" data-n="01" data-name="BOARD">
     <p class="fc-kicker">CHAPTER 02 — MACHINES</p>
     <h2 class="fc-title">From physics to machines</h2>
@@ -979,30 +1155,142 @@
 } }
 </script>
 <script type="module">
+// ---------------------------------------------------------------- shared data loader
+// Runs in both the WebGL2 experience and the static non-WebGL2 edition so works & blog posts
+// always populate regardless of GPU/WebGL2 support.
+const esc = v => String(v == null ? '' : v)
+  .replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const href = u => { try { const p = new URL(u, location.href); return /^https?:$/.test(p.protocol) ? p.href : ''; } catch { return ''; } };
+const getJSON = u => fetch(u).then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))));
+
+let dataLoaded = false;
+function loadData() {
+  if (dataLoaded) return;
+  dataLoaded = true;
+  // works.json -> a compact row list on every card carrying a data-works key.
+  getJSON('./js/data/works.json').then(w => {
+    for (const card of document.querySelectorAll('.field-card[data-works]')) {
+      const list = w[card.dataset.works];
+      if (!Array.isArray(list) || !list.length) continue;
+      const rows = list.map(e => {
+        const u = e && e.url ? href(e.url) : '';
+        return `<div class="fw-row">▸ <span class="fw-t">${esc(e && e.title)}</span>` +
+          `<span class="chip">${esc(e && e.status)}</span>` +
+          (u ? `<a href="${esc(u)}" target="_blank" rel="noopener">↗</a>` : '') + '</div>';
+      }).join('');
+      const lab = card.dataset.worksLabel;
+      (card.querySelector('.fc-pub') || card).insertAdjacentHTML(
+        card.querySelector('.fc-pub') ? 'afterend' : 'beforeend',
+        `<div class="fc-works">${lab ? `<b>${esc(lab)}</b>` : ''}${rows}</div>`);
+    }
+  }).catch(e => console.warn('works: no registry —', e.message));
+
+  // blog.json -> the four post cards of chapter 04, and the one link out.
+  getJSON('./js/data/blog.json').then(b => {
+    const grid = document.getElementById('wr-grid'), more = document.getElementById('wr-more');
+    grid.innerHTML = (b.posts || []).slice(0, 4).map(p => {
+      const u = href(p && p.url);
+      return `<a class="wr-card"${u ? ` href="${esc(u)}"` : ''} target="_blank" rel="noopener">` +
+        `<div class="wr-t">${esc(p && p.title)}</div>` +
+        `<div class="wr-d">${esc(p && p.date)}</div>` +
+        `<div class="wr-x">${esc(p && p.excerpt)}</div></a>`;
+    }).join('');
+    const bu = href(b.blogUrl);
+    if (bu) { more.href = bu; more.hidden = false; }
+  }).catch(e => console.warn('writing: no posts —', e.message));
+}
+
 function fallback(why) {
-  document.getElementById('c3d').style.display = 'none';
-  document.body.style.overflow = 'hidden';   // the scroll story is the swarm; without it there is nothing to scroll
-  for (const el of document.querySelectorAll('.hero-copy, .physics-panel, .hud, .pane, .outro, .dock, .dock-cap, .tl, .menu-btn, .menu, .scue, .swipe')) el.style.display = 'none';
-  const d = document.createElement('div');
-  d.className = 'fallback-note';
-  // only claim WebGL2 is the problem when it actually is — any other throw (a failed module
-  // fetch, a version-skewed cache) gets a retry link and shows its real error, so a phone
-  // screenshot of this screen is already the diagnosis
+  document.body.classList.add('no-webgl');
+  document.body.style.overflow = '';
+  loadData();
+
   let gl2 = false;
   try { gl2 = !!document.createElement('canvas').getContext('webgl2'); } catch (_) {}
-  d.innerHTML = (gl2
-    ? 'Something went wrong while loading.<a href="">reload &rarr;</a>'
-    : 'This site needs WebGL2 — please try a desktop browser.') +
-    '<a href="image/file/Bin_s_Resume.pdf">download the CV &rarr;</a>' +
-    '<span class="fb-err"></span>';
-  d.querySelector('.fb-err').textContent = String(why && why.message || why || '');
-  document.body.appendChild(d);
-  console.warn('hero3d:', why);
+
+  const banner = document.getElementById('webgl-banner');
+  const bannerMsg = document.getElementById('webgl-banner-msg');
+  const bannerClose = document.getElementById('webgl-banner-close');
+  if (banner && bannerMsg) {
+    bannerMsg.innerHTML = gl2
+      ? 'Interactive 3D background could not initialize — showing the static edition.<a href="">Reload ↻</a>'
+      : '3D background requires WebGL2, which is not enabled in this browser — showing the static edition.';
+    if (why && why.message) banner.title = String(why.message);
+    banner.hidden = false;
+    if (bannerClose) bannerClose.addEventListener('click', () => { banner.hidden = true; });
+  }
+
+  // Wire up navigation, mobile menu, scroll progress, and active section highlight in static mode.
+  const STATIC_SECS = [
+    { id: 'hero',     label: '00 — HOME' },
+    { id: 'fields',   label: '01 — FIELD CONTROL' },
+    { id: 'machines', label: '02 — MACHINES' },
+    { id: 'journey',  label: '03 — JOURNEY' },
+    { id: 'writing',  label: '04 — WRITING' },
+    { id: 'contact',  label: '05 — CONTACT' },
+  ];
+  const secEls = STATIC_SECS.map(x => document.getElementById(x.id));
+  const menu = document.getElementById('menu'), menuBtn = document.getElementById('menu-btn');
+  const navLs = [...document.querySelectorAll('#navlinks a[data-k]')];
+  const scrollProg = document.getElementById('scroll-prog');
+
+  if (menu && !menu.children.length) {
+    menu.innerHTML = STATIC_SECS.map((s, k) => {
+      const [n, name] = s.label.split(' — ');
+      return `<button class="m-row" data-k="${k}"><span class="m-i">${n}</span><span class="m-n">${name}</span></button>`;
+    }).join('') + '<div class="m-div"></div>' +
+      '<a class="nav-cv m-cv" href="image/file/Bin_s_Resume.pdf">CV</a>';
+  }
+  const mRows = menu ? [...menu.querySelectorAll('.m-row')] : [];
+
+  const setMenu = on => {
+    if (!menu || !menuBtn) return;
+    menu.classList.toggle('open', on);
+    menuBtn.classList.toggle('open', on);
+    menuBtn.setAttribute('aria-expanded', on);
+    document.body.style.overflow = on ? 'hidden' : '';
+  };
+  const goStatic = k => {
+    const el = secEls[k];
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const navGo = e => {
+    const el = e.currentTarget === menu ? e.target.closest('[data-k], a') : e.target.closest('[data-k]');
+    if (!el) return;
+    if (el.dataset.k !== undefined) { e.preventDefault(); goStatic(+el.dataset.k); }
+    if (e.currentTarget === menu) setMenu(false);
+  };
+  const navLinks = document.getElementById('navlinks');
+  if (navLinks) navLinks.addEventListener('click', navGo);
+  if (menu) menu.addEventListener('click', navGo);
+  if (menuBtn) menuBtn.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+  const mark = document.querySelector('.nav .mark');
+  if (mark) mark.addEventListener('click', e => { e.preventDefault(); setMenu(false); scrollTo({ top: 0, behavior: 'smooth' }); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && menu && menu.classList.contains('open')) setMenu(false); });
+  addEventListener('resize', () => { if (innerWidth > 760) setMenu(false); });
+
+  const updateStaticScroll = () => {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    if (scrollProg) scrollProg.style.transform = `scaleX(${Math.min(1, Math.max(0, scrollY / maxScroll)).toFixed(4)})`;
+    let active = 0;
+    const probe = scrollY + Math.min(220, innerHeight * 0.35);
+    secEls.forEach((el, k) => { if (el && el.offsetTop <= probe) active = k; });
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 24) active = STATIC_SECS.length - 1;
+    navLs.forEach(a => a.classList.toggle('on', +a.dataset.k === active));
+    mRows.forEach((r, k) => r.classList.toggle('on', k === active));
+  };
+  addEventListener('scroll', updateStaticScroll, { passive: true });
+  updateStaticScroll();
+  console.warn('hero3d (static fallback):', why);
 }
 
 // dynamic import so a missing importmap / module-resolution failure lands here too,
-// not just a runtime throw out of createHero (no WebGL2 -> same note)
+// not just a runtime throw out of createHero (no WebGL2 -> same static edition)
 try {
+  let hasGL2 = false;
+  try { hasGL2 = !!document.createElement('canvas').getContext('webgl2'); } catch (_) {}
+  if (!hasGL2) throw new Error('WebGL2 unavailable');
+
   const [scene3d, PHY, F] = await Promise.all([
     import('scene3d'), import('physics'), import('formations'),
   ]);
@@ -1481,49 +1769,7 @@ try {
 
   render();
   scrub();
-
-  // ---------------------------------------------------------------- the two data files
-  // Both are page glue, both fail SOFT: the cards below are complete without them, so a 404
-  // costs the page a list and a grid, never the story. Everything out of a JSON file is
-  // untrusted text — it is escaped on the way into the DOM, and a URL has to be http(s)
-  // before it becomes an href.
-  const esc = v => String(v == null ? '' : v)
-    .replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const href = u => { try { const p = new URL(u, location.href); return /^https?:$/.test(p.protocol) ? p.href : ''; } catch { return ''; } };
-  const getJSON = u => fetch(u).then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))));
-
-  // works.json -> a compact row list on every card carrying a data-works key. Appended after
-  // the card's own .fc-pub, so the registry reads as the long form of that one line.
-  getJSON('./js/data/works.json').then(w => {
-    for (const card of document.querySelectorAll('.field-card[data-works]')) {
-      const list = w[card.dataset.works];
-      if (!Array.isArray(list) || !list.length) continue;
-      const rows = list.map(e => {
-        const u = e && e.url ? href(e.url) : '';
-        return `<div class="fw-row">▸ <span class="fw-t">${esc(e && e.title)}</span>` +
-          `<span class="chip">${esc(e && e.status)}</span>` +
-          (u ? `<a href="${esc(u)}" target="_blank" rel="noopener">↗</a>` : '') + '</div>';
-      }).join('');
-      const lab = card.dataset.worksLabel;
-      (card.querySelector('.fc-pub') || card).insertAdjacentHTML(
-        card.querySelector('.fc-pub') ? 'afterend' : 'beforeend',
-        `<div class="fc-works">${lab ? `<b>${esc(lab)}</b>` : ''}${rows}</div>`);
-    }
-  }).catch(e => console.warn('works: no registry —', e.message));
-
-  // blog.json -> the four post cards of chapter 04, and the one link out.
-  getJSON('./js/data/blog.json').then(b => {
-    const grid = document.getElementById('wr-grid'), more = document.getElementById('wr-more');
-    grid.innerHTML = (b.posts || []).slice(0, 4).map(p => {
-      const u = href(p && p.url);
-      return `<a class="wr-card"${u ? ` href="${esc(u)}"` : ''} target="_blank" rel="noopener">` +
-        `<div class="wr-t">${esc(p && p.title)}</div>` +
-        `<div class="wr-d">${esc(p && p.date)}</div>` +
-        `<div class="wr-x">${esc(p && p.excerpt)}</div></a>`;
-    }).join('');
-    const bu = href(b.blogUrl);
-    if (bu) { more.href = bu; more.hidden = false; }
-  }).catch(e => console.warn('writing: no posts —', e.message));
+  loadData();
 
   // scroll is read here, not in a scroll listener: the lerp is what gives the section
   // switch its hysteresis, so a flick past a boundary does not fire two retargets.
